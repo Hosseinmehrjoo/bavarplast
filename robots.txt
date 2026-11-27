@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /backend/
+Disallow: /backend/admin/
+
+Sitemap: https://www.bavarplast.ir/sitemap.xml

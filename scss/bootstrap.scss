@@ -1,0 +1,32 @@
+/******* Customized Bootstrap ********/
+
+$primary: #15321A;
+$secondary: #BA923B;
+$light: #F4F6F0;
+$dark: #15321A;
+
+$font-family-base: 'Open Sans', sans-serif;
+
+$headings-font-family: 'Poppins', sans-serif;
+
+$body-color: #7a8a9e;
+
+$headings-color: $dark;
+
+$headings-font-weight: 500;
+
+$display-font-weight: 700;
+
+$enable-responsive-font-sizes: true;
+
+$border-radius: 10px;
+
+$border-radius-sm: $border-radius;
+
+$border-radius-lg: $border-radius;
+
+$link-decoration: none;
+
+$enable-negative-margins: true;
+
+@import "bootstrap/scss/bootstrap";
