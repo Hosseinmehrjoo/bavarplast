@@ -1826,11 +1826,6 @@ html[dir="rtl"] .section-title.text-start {
     text-align: right !important;
 }
 
-html[dir="rtl"] .fab-contact {
-    left: 1rem;
-    right: auto;
-}
-
 html[dir="rtl"] .btn .fa-arrow-right,
 html[dir="rtl"] .btn .fa-arrow-left,
 html[dir="rtl"] .btn .ms-2,

@@ -105,6 +105,10 @@ $loadSiteVideos = $loadSiteVideos ?? ($loadSiteVideos ?? false);
     <script src="<?= htmlspecialchars(asset_url('js/main.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="<?= htmlspecialchars(asset_url('js/floating-contact.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="<?= htmlspecialchars(asset_url('js/deferred-animations.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+    <!-- Goftino live chat -->
+    <script type="text/javascript">
+      !function(){var i="pmw45m",d=document,g=d.createElement("script"),s="https://www.goftino.com/widget/"+i,l=localStorage.getItem("goftino_"+i);g.type="text/javascript",g.async=!0,g.src=l?s+"?o="+l:s;d.getElementsByTagName("head")[0].appendChild(g);}();
+    </script>
 </body>
 
 </html>
