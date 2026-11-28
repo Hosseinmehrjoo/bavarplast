@@ -12,7 +12,7 @@ $currentLang = getCurrentLanguage();
 $langInfo = getLanguageInfo();
 
 $pageTitle = __("contact") . ' | ' . __("brand");
-$metaDescription = __("meta_description_default");
+        $metaDescription = __("contact_meta_description");
 $currentPath = 'contact';
 
 $schemaLdNodes = [

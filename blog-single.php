@@ -94,6 +94,7 @@ if ($post) {
     $postSlug = ad_blog_post_slug($post);
     $blogPath = 'blog-single/' . $postSlug;
     $currentPath = $blogPath;
+    $ogType = 'article';
     $articleUrl = ad_seo_page_url($blogPath);
     $schemaLdNodes = [
         ad_seo_schema_article([
@@ -115,6 +116,7 @@ if ($post) {
     $pageTitle = __('page_not_found') . ' | ' . __('brand');
     $metaDescription = __('page_not_found_desc');
     $currentPath = 'blog-single/' . $slug;
+    $metaRobots = 'noindex, follow';
 }
 
 $shareUrl = '';

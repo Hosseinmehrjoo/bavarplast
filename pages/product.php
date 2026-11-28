@@ -48,20 +48,35 @@ if ($product) {
     $currency = trim((string) ($product['currency'] ?? 'IRR'));
     $availability = trim((string) ($product['availability'] ?? 'InStock'));
 
-    // Default tier = lowest minimum weight (tiers are ordered by sort_order)
-    $defaultTier = $tiers !== [] ? $tiers[0] : null;
+    // Default tier = the tier with the lowest price per kg (tiers without a price are skipped)
+    $defaultTier = null;
+    foreach ($tiers as $tierCandidate) {
+        $candidatePrice = $tierCandidate['price_per_kg'] !== null && $tierCandidate['price_per_kg'] !== ''
+            ? (float) $tierCandidate['price_per_kg']
+            : null;
+        if ($candidatePrice === null) {
+            continue;
+        }
+        if ($defaultTier === null || $candidatePrice < (float) $defaultTier['price_per_kg']) {
+            $defaultTier = $tierCandidate;
+        }
+    }
+    if ($defaultTier === null && $tiers !== []) {
+        $defaultTier = $tiers[0];
+    }
 
     // Build Product schema with all available fields
     $productSchema = [
         'name' => $title,
         'description' => ad_service_localized_field($product, 'summary'),
-        'image' => $ogImage,
+        // Google requires an image for Product rich results; fall back to the site logo
+        'image' => $ogImage !== '' ? $ogImage : ad_logo_url(),
         'sku' => trim((string) ($product['sku'] ?? '')) ?: ad_service_localized_slug($product),
         'url' => $productUrl,
         'brand' => ['@type' => 'Brand', 'name' => trim((string) ($product['brand_name'] ?? 'Bavarplast'))],
     ];
 
-    // Google sees the default (lowest) tier price
+    // Google sees the default (lowest price) tier price
     if ($defaultTier !== null && $defaultTier['price_per_kg'] !== null && $defaultTier['price_per_kg'] !== '') {
         $productSchema['offers'] = [
             '@type' => 'Offer',
@@ -71,6 +86,48 @@ if ($product) {
             'url' => $productUrl,
             'seller' => ['@type' => 'Organization', '@id' => ad_seo_organization_id()],
             'description' => 'قیمت به ازای هر کیلوگرم برای بازه‌های وزنی مختلف.',
+        ];
+    }
+
+    // Customer rating / review markup (only when filled in the admin panel)
+    $ratingValue = ($product['rating_value'] !== null && $product['rating_value'] !== '')
+        ? (float) $product['rating_value']
+        : 0.0;
+    $reviewCount = (int) ($product['review_count'] ?? 0);
+    $reviewAuthor = trim((string) ($product['review_author'] ?? ''));
+    $reviewBody = trim((string) ($product['review_body'] ?? ''));
+    $reviewDate = trim((string) ($product['review_date'] ?? ''));
+    if ($ratingValue < 0) {
+        $ratingValue = 0.0;
+    }
+    if ($ratingValue > 5) {
+        $ratingValue = 5.0;
+    }
+
+    if ($ratingValue > 0 && $reviewCount > 0) {
+        $productSchema['aggregateRating'] = [
+            '@type' => 'AggregateRating',
+            'ratingValue' => $ratingValue,
+            'reviewCount' => $reviewCount,
+            'bestRating' => 5,
+            'worstRating' => 1,
+        ];
+    }
+
+    if ($reviewBody !== '' && $reviewAuthor !== '') {
+        $productSchema['review'] = [
+            [
+                '@type' => 'Review',
+                'author' => ['@type' => 'Person', 'name' => $reviewAuthor],
+                'reviewRating' => [
+                    '@type' => 'Rating',
+                    'ratingValue' => $ratingValue > 0 ? $ratingValue : 5,
+                    'bestRating' => 5,
+                    'worstRating' => 1,
+                ],
+                'reviewBody' => $reviewBody,
+                'datePublished' => $reviewDate !== '' ? $reviewDate : gmdate('Y-m-d'),
+            ],
         ];
     }
 
@@ -86,6 +143,7 @@ if ($product) {
     $pageTitle = __("page_not_found") . ' | ' . __("brand");
     $metaDescription = __("page_not_found_desc");
     $metaKeywords = '';
+    $metaRobots = 'noindex, follow';
     $currentPath = 'product/' . $slug;
     $ogImage = '';
     $tiers = [];
@@ -111,8 +169,10 @@ if (in_array($productKey, ['red', 'black', 'blue'], true)) {
 $whatsapp = __('whatsapp_link');
 
 // Build tier options for the dropdown
+$defaultOptionIndex = 0;
+$lowestOptionPrice = null;
 $tierOptions = [];
-foreach ($tiers as $tier) {
+foreach ($tiers as $tierIndex => $tier) {
     $min = (float) $tier['min_weight'];
     $max = $tier['max_weight'] !== null && $tier['max_weight'] !== '' ? (float) $tier['max_weight'] : null;
     $price = $tier['price_per_kg'] !== null && $tier['price_per_kg'] !== '' ? (float) $tier['price_per_kg'] : null;
@@ -125,6 +185,10 @@ foreach ($tiers as $tier) {
     $priceLabel = $price !== null
         ? number_format($price, 0, '.', ',') . ' تومان هر کیلو'
         : 'تماس بگیرید';
+    if ($price !== null && ($lowestOptionPrice === null || $price < $lowestOptionPrice)) {
+        $lowestOptionPrice = $price;
+        $defaultOptionIndex = $tierIndex;
+    }
     $tierOptions[] = [
         'min' => $min,
         'max' => $max,
@@ -137,7 +201,7 @@ foreach ($tiers as $tier) {
 
     <div class="container-fluid bg-breadcrumb">
         <div class="container text-center py-5" style="max-width: 900px;">
-            <h3 class="text-white display-3 mb-4 wow fadeInDown" data-wow-delay="0.1s"><?= $product ? htmlspecialchars($title) : __("page_not_found") ?></h3>
+            <<?= $product ? 'h3' : 'h1' ?> class="text-white display-3 mb-4 wow fadeInDown" data-wow-delay="0.1s"><?= $product ? htmlspecialchars($title) : __("page_not_found") ?></<?= $product ? 'h3' : 'h1' ?>>
             <ol class="breadcrumb justify-content-center text-white mb-0 wow fadeInDown" data-wow-delay="0.3s">
                 <li class="breadcrumb-item"><a href="<?= url('') ?>" class="text-white"><?= __("home") ?></a></li>
                 <li class="breadcrumb-item"><a href="<?= url('products') ?>" class="text-white"><?= __("services") ?></a></li>
@@ -151,7 +215,7 @@ foreach ($tiers as $tier) {
             <?php if (!$product): ?>
                 <div class="text-center py-5 wow fadeInUp">
                     <i class="fas fa-exclamation-triangle fa-4x text-warning mb-3"></i>
-                    <h4 class="text-secondary"><?= __("page_not_found") ?></h4>
+                    <h2 class="h4 text-secondary"><?= __("page_not_found") ?></h2>
                     <p class="text-muted"><?= __("page_not_found_desc") ?></p>
                     <a href="<?= url('products') ?>" class="btn btn-primary border-secondary rounded-pill py-3 px-5"><?= __("back_to_products") ?></a>
                 </div>
@@ -187,7 +251,7 @@ foreach ($tiers as $tier) {
                                             data-min="<?= htmlspecialchars((string) $opt['min']) ?>"
                                             data-max="<?= $opt['max'] !== null ? htmlspecialchars((string) $opt['max']) : '' ?>"
                                             data-price="<?= $opt['price'] !== null ? htmlspecialchars((string) $opt['price']) : '' ?>"
-                                            <?= $i === 0 ? 'selected' : '' ?>
+                                            <?= $i === $defaultOptionIndex ? 'selected' : '' ?>
                                         ><?= htmlspecialchars($opt['rangeLabel']) ?> — <?= htmlspecialchars($opt['priceLabel']) ?></option>
                                     <?php endforeach; ?>
                                 </select>
@@ -196,16 +260,16 @@ foreach ($tiers as $tier) {
                                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                                         <div>
                                             <div class="text-muted small mb-1">بازه وزنی انتخاب شده</div>
-                                            <div class="fw-semibold" id="tierRangeDisplay"><?= htmlspecialchars($tierOptions[0]['rangeLabel']) ?></div>
+                                            <div class="fw-semibold" id="tierRangeDisplay"><?= htmlspecialchars($tierOptions[$defaultOptionIndex]['rangeLabel']) ?></div>
                                         </div>
                                         <div class="text-end">
                                             <div class="text-muted small mb-1">قیمت به ازای هر کیلوگرم</div>
                                             <div class="fw-bold fs-4 text-primary" id="tierPriceDisplay">
-                                                <?php if ($tierOptions[0]['price'] !== null): ?>
+                                                <?php if ($tierOptions[$defaultOptionIndex]['price'] !== null): ?>
                                                     <meta itemprop="priceCurrency" content="<?= htmlspecialchars($currency === 'IRR' ? 'IRR' : $currency) ?>">
-                                                    <meta itemprop="price" content="<?= htmlspecialchars((string) $tierOptions[0]['price']) ?>">
+                                                    <meta itemprop="price" content="<?= htmlspecialchars((string) $tierOptions[$defaultOptionIndex]['price']) ?>">
                                                     <link itemprop="availability" href="https://schema.org/<?= htmlspecialchars($availability) ?>">
-                                                    <?= number_format($tierOptions[0]['price'], 0, '.', ',') ?> تومان
+                                                    <?= number_format($tierOptions[$defaultOptionIndex]['price'], 0, '.', ',') ?> تومان
                                                 <?php else: ?>
                                                     تماس بگیرید
                                                 <?php endif; ?>
@@ -261,6 +325,7 @@ foreach ($tiers as $tier) {
                                 }
 
                                 select.addEventListener('change', update);
+                                update();
                             });
                             </script>
                         <?php endif; ?>
@@ -268,6 +333,17 @@ foreach ($tiers as $tier) {
                             <span class="badge bg-secondary text-white mb-3 px-3 py-2 rounded-pill"><?= __("product_no_price") ?></span>
                         <?php endif; ?>
                         <h1 class="display-5 mb-4"><?= htmlspecialchars($title) ?></h1>
+                        <?php if ($ratingValue > 0 && $reviewCount > 0): ?>
+                            <div class="product-single__rating d-flex flex-wrap align-items-center gap-2 mb-3">
+                                <span class="text-warning">
+                                    <?php for ($star = 1; $star <= 5; $star++): ?>
+                                        <i class="<?= $star <= round($ratingValue) ? 'fas' : 'far' ?> fa-star"></i>
+                                    <?php endfor; ?>
+                                </span>
+                                <span class="fw-bold text-dark"><?= htmlspecialchars(number_format($ratingValue, 1, '.', '')) ?></span>
+                                <span class="text-muted small">از <?= htmlspecialchars(number_format($reviewCount, 0, '.', ',')) ?> نظر مشتریان</span>
+                            </div>
+                        <?php endif; ?>
                         <?php if ($summary !== ''): ?>
                             <p class="lead text-muted mb-4"><?= nl2br(htmlspecialchars($summary)) ?></p>
                         <?php endif; ?>
@@ -295,8 +371,28 @@ foreach ($tiers as $tier) {
                             <div class="product-single__content bg-light rounded-4 p-4 p-lg-5">
                                 <h2 class="h4 text-primary mb-4"><?= __("product_details") ?></h2>
                                 <div class="product-single__body">
-                                    <?= nl2br(htmlspecialchars($content)) ?>
+                                    <?php if (preg_match('/<\/?[a-z][\s\S]*>/i', $content)): ?>
+                                        <?= $content ?>
+                                    <?php else: ?>
+                                        <?= nl2br(htmlspecialchars($content)) ?>
+                                    <?php endif; ?>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($reviewBody !== '' && $reviewAuthor !== ''): ?>
+                    <div class="row mt-5 wow fadeInUp">
+                        <div class="col-12">
+                            <div class="product-single__review bg-light rounded-4 p-4 p-lg-5">
+                                <h2 class="h4 text-primary mb-3"><?= htmlspecialchars(__("testimonials")) ?></h2>
+                                <blockquote class="mb-0">
+                                    <p class="mb-2"><?= nl2br(htmlspecialchars($reviewBody)) ?></p>
+                                    <footer class="blockquote-footer text-muted">
+                                        <?= htmlspecialchars($reviewAuthor) ?><?php if ($reviewDate !== ''): ?> — <span dir="ltr"><?= htmlspecialchars($reviewDate) ?></span><?php endif; ?>
+                                    </footer>
+                                </blockquote>
                             </div>
                         </div>
                     </div>

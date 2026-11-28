@@ -59,6 +59,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $availability = trim((string) ($_POST['availability'] ?? 'InStock'));
         $sku = trim((string) ($_POST['sku'] ?? ''));
         $brandName = trim((string) ($_POST['brand_name'] ?? 'Bavarplast'));
+        $ratingRaw = trim((string) ($_POST['rating_value'] ?? ''));
+        $ratingValue = $ratingRaw !== '' ? max(0, min(5, (float) $ratingRaw)) : null;
+        $reviewCount = max(0, (int) ($_POST['review_count'] ?? 0));
+        $reviewAuthor = trim((string) ($_POST['review_author'] ?? ''));
+        $reviewBody = trim((string) ($_POST['review_body'] ?? ''));
+        $reviewDate = trim((string) ($_POST['review_date'] ?? ''));
+        $reviewDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $reviewDate) ? $reviewDate : null;
         $sort = (int) ($_POST['sort_order'] ?? 0);
         $active = isset($_POST['is_active']) ? 1 : 0;
         $cover = trim((string) ($_POST['cover_path'] ?? ''));
@@ -111,23 +118,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($id > 0) {
             $stmt = $db->prepare(
-                'UPDATE services SET title=?, slug=?, summary=?, content=?, meta_title=?, meta_description=?, meta_keywords=?, currency=?, availability=?, sku=?, brand_name=?, cover=?, sort_order=?, is_active=? WHERE id=?'
+                'UPDATE services SET title=?, slug=?, summary=?, content=?, meta_title=?, meta_description=?, meta_keywords=?, currency=?, availability=?, sku=?, brand_name=?, rating_value=?, review_count=?, review_author=?, review_body=?, review_date=?, cover=?, sort_order=?, is_active=? WHERE id=?'
             );
             $stmt->execute([
                 $title, $slug, $summary, $content, $metaTitle, $metaDescription, $metaKeywords,
                 $currency, $availability, $sku, $brandName,
+                $ratingValue, $reviewCount, $reviewAuthor, $reviewBody, $reviewDate,
                 $cover, $sort, $active, $id,
             ]);
             $serviceId = $id;
             $msg = 'محصول به‌روزرسانی شد.';
         } else {
             $stmt = $db->prepare(
-                'INSERT INTO services (title, slug, summary, content, meta_title, meta_description, meta_keywords, currency, availability, sku, brand_name, cover, sort_order, is_active)
-                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                'INSERT INTO services (title, slug, summary, content, meta_title, meta_description, meta_keywords, currency, availability, sku, brand_name, rating_value, review_count, review_author, review_body, review_date, cover, sort_order, is_active)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
             );
             $stmt->execute([
                 $title, $slug, $summary, $content, $metaTitle, $metaDescription, $metaKeywords,
                 $currency, $availability, $sku, $brandName,
+                $ratingValue, $reviewCount, $reviewAuthor, $reviewBody, $reviewDate,
                 $cover, $sort, $active,
             ]);
             $serviceId = (int) $db->lastInsertId();
@@ -182,7 +191,7 @@ require __DIR__ . '/_layout_top.php';
         </div>
         <div class="field field--span-3">
           <label>محتوا</label>
-          <textarea name="content" style="min-height:180px"><?= ad_e($edit['content'] ?? '') ?></textarea>
+          <textarea name="content" id="service-content" style="min-height:180px"><?= ad_e($edit['content'] ?? '') ?></textarea>
         </div>
       </div>
     </div>
@@ -285,6 +294,33 @@ require __DIR__ . '/_layout_top.php';
     </div>
 
     <div class="form-section">
+      <h3 class="form-section__title">امتیاز و نظر مشتریان (فیلدهای review و aggregateRating گوگل)</h3>
+      <p class="muted" style="margin-top:-4px">اگر امتیاز و تعداد نظر را وارد کنید، aggregateRating و در صورت پر بودن متن نظر، فیلد review هم در اسکیمای محصول قرار می‌گیرد. خالی بگذارید تا چیزی در اسکیما چاپ نشود.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label>میانگین امتیاز (۱ تا ۵)</label>
+          <input type="number" name="rating_value" step="0.1" min="0" max="5" value="<?= ad_e($edit['rating_value'] ?? '') ?>" placeholder="مثال: 4.8" />
+        </div>
+        <div class="field">
+          <label>تعداد نظرات</label>
+          <input type="number" name="review_count" min="0" step="1" value="<?= (int) ($edit['review_count'] ?? 0) ?>" />
+        </div>
+        <div class="field">
+          <label>نام نویسنده نظر</label>
+          <input type="text" name="review_author" maxlength="120" value="<?= ad_e($edit['review_author'] ?? '') ?>" placeholder="مثال: رضا محمدی" />
+        </div>
+        <div class="field">
+          <label>تاریخ نظر</label>
+          <input type="date" name="review_date" value="<?= ad_e($edit['review_date'] ?? '') ?>" />
+        </div>
+        <div class="field field--span-2">
+          <label>متن نظر</label>
+          <textarea name="review_body" rows="3" placeholder="متن نظر مشتری درباره این محصول"><?= ad_e($edit['review_body'] ?? '') ?></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
       <h3 class="form-section__title">تصویر و انتشار</h3>
       <div class="form-grid">
         <div class="field field--span-2">
@@ -356,6 +392,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
   rows.querySelectorAll('[data-tier-row]').forEach(bindRow);
 
+  var form = rows.closest('form');
+  if (form) {
+    form.addEventListener('submit', function () {
+      if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances['service-content']) {
+        CKEDITOR.instances['service-content'].updateElement();
+      }
+    });
+  }
+
   addBtn.addEventListener('click', function () {
     var template = rows.querySelector('[data-tier-row]');
     var clone = template.cloneNode(true);
@@ -372,6 +417,46 @@ document.addEventListener('DOMContentLoaded', function () {
     bindRow(clone);
   });
 });
+</script>
+
+<script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+<script>
+(function () {
+  function initServiceEditor() {
+    if (typeof CKEDITOR === 'undefined' || typeof CKEDITOR.replace !== 'function') {
+      window.setTimeout(initServiceEditor, 150);
+      return;
+    }
+    var el = document.getElementById('service-content');
+    if (!el || CKEDITOR.instances['service-content']) return;
+    CKEDITOR.config.baseFloatZIndex = 200000;
+    CKEDITOR.replace('service-content', {
+      language: 'en',
+      contentsLangDirection: 'rtl',
+      height: 380,
+      baseFloatZIndex: 200000,
+      removePlugins: 'exportpdf',
+      allowedContent: true,
+      toolbar: [
+        { name: 'document', items: ['Source', '-', 'Maximize', 'Preview'] },
+        { name: 'clipboard', items: ['Cut', 'Copy', 'Paste', 'PasteText', 'PasteFromWord', '-', 'Undo', 'Redo'] },
+        '/',
+        { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike', '-', 'RemoveFormat'] },
+        { name: 'paragraph', items: ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'] },
+        { name: 'links', items: ['Link', 'Unlink', 'Anchor'] },
+        { name: 'insert', items: ['Image', 'Table', 'HorizontalRule', 'SpecialChar'] },
+        '/',
+        { name: 'styles', items: ['Styles', 'Format', 'Font', 'FontSize'] },
+        { name: 'colors', items: ['TextColor', 'BGColor'] }
+      ]
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initServiceEditor);
+  } else {
+    initServiceEditor();
+  }
+})();
 </script>
 
 <div class="card">

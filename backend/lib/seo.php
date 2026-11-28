@@ -848,7 +848,9 @@ function ad_seo_schema_article(array $opts): array
  *   sku?: string,
  *   url?: string,
  *   brand?: array{@type: string, name: string},
- *   offers?: array{@type: string, price: float, priceCurrency: string, availability: string, url: string, seller: array}
+ *   offers?: array{@type: string, price: float, priceCurrency: string, availability: string, url: string, seller: array},
+ *   aggregateRating?: array{@type: string, ratingValue: float, reviewCount: int, bestRating: int, worstRating: int},
+ *   review?: list<array<string, mixed>>
  * } $opts
  */
 function ad_seo_schema_product(array $opts): array
@@ -874,6 +876,12 @@ function ad_seo_schema_product(array $opts): array
     }
     if (!empty($opts['offers']) && is_array($opts['offers'])) {
         $schema['offers'] = $opts['offers'];
+    }
+    if (!empty($opts['aggregateRating']) && is_array($opts['aggregateRating'])) {
+        $schema['aggregateRating'] = $opts['aggregateRating'];
+    }
+    if (!empty($opts['review']) && is_array($opts['review'])) {
+        $schema['review'] = $opts['review'];
     }
 
     return ad_seo_schema_clean($schema);

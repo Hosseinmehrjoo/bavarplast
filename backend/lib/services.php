@@ -45,6 +45,11 @@ function ad_services_ensure_schema(): void
           `availability` ENUM('InStock','OutOfStock','PreOrder') NOT NULL DEFAULT 'InStock',
           `sku` VARCHAR(80) NOT NULL DEFAULT '',
           `brand_name` VARCHAR(120) NOT NULL DEFAULT 'Bavarplast',
+          `rating_value` DECIMAL(2,1) NULL DEFAULT NULL,
+          `review_count` INT UNSIGNED NOT NULL DEFAULT 0,
+          `review_author` VARCHAR(120) NOT NULL DEFAULT '',
+          `review_body` TEXT NULL,
+          `review_date` DATE NULL DEFAULT NULL,
           `sort_order` INT NOT NULL DEFAULT 0,
           `is_active` TINYINT(1) NOT NULL DEFAULT 1,
           `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -90,6 +95,11 @@ function ad_services_ensure_schema(): void
         'availability' => "ENUM('InStock','OutOfStock','PreOrder') NOT NULL DEFAULT 'InStock'",
         'sku' => "VARCHAR(80) NOT NULL DEFAULT ''",
         'brand_name' => "VARCHAR(120) NOT NULL DEFAULT 'Bavarplast'",
+        'rating_value' => "DECIMAL(2,1) NULL DEFAULT NULL",
+        'review_count' => "INT UNSIGNED NOT NULL DEFAULT 0",
+        'review_author' => "VARCHAR(120) NOT NULL DEFAULT ''",
+        'review_body' => "TEXT NULL",
+        'review_date' => "DATE NULL DEFAULT NULL",
     ];
     foreach ($extraCols as $col => $def) {
         if (!in_array($col, $cols, true)) {

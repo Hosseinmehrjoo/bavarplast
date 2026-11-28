@@ -28,9 +28,14 @@ $metaDescription = $metaDescription ?? __("meta_description_default");
 $metaKeywords = $metaKeywords ?? __("meta_keywords_default");
 $ogImage = $ogImage ?? '';
 $currentPath = $currentPath ?? '';
+$ogType = $ogType ?? 'website';
+$metaRobots = $metaRobots ?? '';
 $logoUrl = ad_logo_url();
 if ($ogImage === '') {
     $ogImage = getCanonicalSiteOrigin() . $logoUrl;
+} elseif (!preg_match('#^https?://#i', $ogImage)) {
+    // Social crawlers require absolute og:image URLs
+    $ogImage = getCanonicalSiteOrigin() . '/' . ltrim($ogImage, '/');
 }
 
 $canonicalUrl = buildCanonicalUrl(trim($langPrefix, '/'), $currentPath);
@@ -49,14 +54,19 @@ $canonicalUrl = buildCanonicalUrl(trim($langPrefix, '/'), $currentPath);
     
     <!-- Canonical URL -->
     <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>" />
+    <?php if ($metaRobots !== ''): ?>
+    <meta name="robots" content="<?= htmlspecialchars($metaRobots, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endif; ?>
 
     <!-- Open Graph -->
     <meta property="og:title" content="<?= htmlspecialchars($pageTitle) ?>">
     <meta property="og:description" content="<?= htmlspecialchars($metaDescription) ?>">
-    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<?= htmlspecialchars(__('brand'), ENT_QUOTES, 'UTF-8') ?>">
+    <meta property="og:type" content="<?= htmlspecialchars($ogType, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
     <?php if ($ogImage): ?>
     <meta property="og:image" content="<?= htmlspecialchars($ogImage) ?>">
+    <meta property="og:image:alt" content="<?= htmlspecialchars($pageTitle) ?>">
     <?php endif; ?>
     <meta property="og:locale" content="<?= htmlspecialchars($ogLocale, ENT_QUOTES, 'UTF-8') ?>">
     
