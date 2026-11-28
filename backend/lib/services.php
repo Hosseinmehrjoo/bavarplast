@@ -36,6 +36,14 @@ function ad_services_ensure_schema(): void
           `content` MEDIUMTEXT NULL,
           `cover` VARCHAR(255) NOT NULL DEFAULT '',
           `icon` VARCHAR(255) NOT NULL DEFAULT '',
+          `meta_title` VARCHAR(255) NOT NULL DEFAULT '',
+          `meta_description` VARCHAR(500) NOT NULL DEFAULT '',
+          `meta_keywords` VARCHAR(500) NOT NULL DEFAULT '',
+          `price` DECIMAL(15,2) NULL DEFAULT NULL,
+          `currency` CHAR(3) NOT NULL DEFAULT 'IRR',
+          `availability` ENUM('InStock','OutOfStock','PreOrder') NOT NULL DEFAULT 'InStock',
+          `sku` VARCHAR(80) NOT NULL DEFAULT '',
+          `brand_name` VARCHAR(120) NOT NULL DEFAULT 'Bavarplast',
           `sort_order` INT NOT NULL DEFAULT 0,
           `is_active` TINYINT(1) NOT NULL DEFAULT 1,
           `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -46,8 +54,25 @@ function ad_services_ensure_schema(): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 
-    // Add multilingual columns if they don't exist
+    // Add additional columns if they don't exist (for existing installations)
     $cols = $db->query('SHOW COLUMNS FROM services')->fetchAll(PDO::FETCH_COLUMN);
+    $extraCols = [
+        'meta_title' => "VARCHAR(255) NOT NULL DEFAULT ''",
+        'meta_description' => "VARCHAR(500) NOT NULL DEFAULT ''",
+        'meta_keywords' => "VARCHAR(500) NOT NULL DEFAULT ''",
+        'price' => "DECIMAL(15,2) NULL DEFAULT NULL",
+        'currency' => "CHAR(3) NOT NULL DEFAULT 'IRR'",
+        'availability' => "ENUM('InStock','OutOfStock','PreOrder') NOT NULL DEFAULT 'InStock'",
+        'sku' => "VARCHAR(80) NOT NULL DEFAULT ''",
+        'brand_name' => "VARCHAR(120) NOT NULL DEFAULT 'Bavarplast'",
+    ];
+    foreach ($extraCols as $col => $def) {
+        if (!in_array($col, $cols, true)) {
+            $db->exec("ALTER TABLE services ADD COLUMN `$col` $def");
+        }
+    }
+
+    // Add multilingual columns if they don't exist
     $langCols = [
         'title_ru' => "VARCHAR(180) NOT NULL DEFAULT ''",
         'title_hy' => "VARCHAR(180) NOT NULL DEFAULT ''",

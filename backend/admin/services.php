@@ -51,6 +51,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $slug = trim((string) ($_POST['slug'] ?? ''));
         $summary = trim((string) ($_POST['summary'] ?? ''));
         $content = trim((string) ($_POST['content'] ?? ''));
+        $metaTitle = trim((string) ($_POST['meta_title'] ?? ''));
+        $metaDescription = trim((string) ($_POST['meta_description'] ?? ''));
+        $metaKeywords = trim((string) ($_POST['meta_keywords'] ?? ''));
+        $price = $_POST['price'] !== '' ? (float) $_POST['price'] : null;
+        $currency = trim((string) ($_POST['currency'] ?? 'IRR'));
+        $availability = trim((string) ($_POST['availability'] ?? 'InStock'));
+        $sku = trim((string) ($_POST['sku'] ?? ''));
+        $brandName = trim((string) ($_POST['brand_name'] ?? 'Bavarplast'));
         $sort = (int) ($_POST['sort_order'] ?? 0);
         $active = isset($_POST['is_active']) ? 1 : 0;
         $cover = trim((string) ($_POST['cover_path'] ?? ''));
@@ -80,19 +88,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($id > 0) {
             $stmt = $db->prepare(
-                'UPDATE services SET title=?, slug=?, summary=?, content=?, cover=?, sort_order=?, is_active=? WHERE id=?'
+                'UPDATE services SET title=?, slug=?, summary=?, content=?, meta_title=?, meta_description=?, meta_keywords=?, price=?, currency=?, availability=?, sku=?, brand_name=?, cover=?, sort_order=?, is_active=? WHERE id=?'
             );
             $stmt->execute([
-                $title, $slug, $summary, $content, $cover, $sort, $active, $id,
+                $title, $slug, $summary, $content, $metaTitle, $metaDescription, $metaKeywords,
+                $price, $currency, $availability, $sku, $brandName,
+                $cover, $sort, $active, $id,
             ]);
             $msg = 'محصول به‌روزرسانی شد.';
         } else {
             $stmt = $db->prepare(
-                'INSERT INTO services (title, slug, summary, content, cover, sort_order, is_active)
-                 VALUES (?,?,?,?,?,?,?)'
+                'INSERT INTO services (title, slug, summary, content, meta_title, meta_description, meta_keywords, price, currency, availability, sku, brand_name, cover, sort_order, is_active)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
             );
             $stmt->execute([
-                $title, $slug, $summary, $content, $cover, $sort, $active,
+                $title, $slug, $summary, $content, $metaTitle, $metaDescription, $metaKeywords,
+                $price, $currency, $availability, $sku, $brandName,
+                $cover, $sort, $active,
             ]);
             $msg = 'محصول افزوده شد.';
         }
@@ -136,6 +148,58 @@ require __DIR__ . '/_layout_top.php';
         <div class="field field--span-3">
           <label>محتوا</label>
           <textarea name="content" style="min-height:180px"><?= ad_e($edit['content'] ?? '') ?></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3 class="form-section__title">SEO و متاتگ‌ها</h3>
+      <div class="form-grid">
+        <div class="field field--span-3">
+          <label>متا تایتل (Meta Title) — برای گوگل، حداکثر ۶۰ کاراکتر</label>
+          <input type="text" name="meta_title" maxlength="255" value="<?= ad_e($edit['meta_title'] ?? '') ?>" placeholder="خالی = از عنوان محصول استفاده می‌شود" />
+        </div>
+        <div class="field field--span-3">
+          <label>متا دیسکریپشن (Meta Description) — برای گوگل، حداکثر ۱۶۰ کاراکتر</label>
+          <textarea name="meta_description" rows="3" maxlength="500" placeholder="خالی = از خلاصه محصول استفاده می‌شود"><?= ad_e($edit['meta_description'] ?? '') ?></textarea>
+        </div>
+        <div class="field field--span-3">
+          <label>متا کیوردها (Meta Keywords) — جدا شده با کاما</label>
+          <input type="text" name="meta_keywords" maxlength="500" value="<?= ad_e($edit['meta_keywords'] ?? '') ?>" placeholder="مثال: نخ بسته‌بندی, نخ پلی‌پروپیلن, باور پلاست" />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3 class="form-section__title">اطلاعات قیمت و موجودی (برای اسکیمای گوگل)</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label>قیمت</label>
+          <input type="number" name="price" step="0.01" min="0" value="<?= ad_e($edit['price'] ?? '') ?>" placeholder="مثال: 500000" />
+        </div>
+        <div class="field">
+          <label>واحد پول</label>
+          <select name="currency">
+            <option value="IRR" <?= ($edit['currency'] ?? 'IRR') === 'IRR' ? 'selected' : '' ?>>ریال (IRR)</option>
+            <option value="USD" <?= ($edit['currency'] ?? '') === 'USD' ? 'selected' : '' ?>>دلار (USD)</option>
+            <option value="EUR" <?= ($edit['currency'] ?? '') === 'EUR' ? 'selected' : '' ?>>یورو (EUR)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>موجودی</label>
+          <select name="availability">
+            <option value="InStock" <?= ($edit['availability'] ?? 'InStock') === 'InStock' ? 'selected' : '' ?>>موجود (InStock)</option>
+            <option value="OutOfStock" <?= ($edit['availability'] ?? '') === 'OutOfStock' ? 'selected' : '' ?>>ناموجود (OutOfStock)</option>
+            <option value="PreOrder" <?= ($edit['availability'] ?? '') === 'PreOrder' ? 'selected' : '' ?>>پیش‌سفارش (PreOrder)</option>
+          </select>
+        </div>
+        <div class="field field--span-2">
+          <label>SKU / کد محصول</label>
+          <input type="text" name="sku" maxlength="80" value="<?= ad_e($edit['sku'] ?? '') ?>" placeholder="کد منحصر به فرد محصول" />
+        </div>
+        <div class="field field--span-2">
+          <label>برند</label>
+          <input type="text" name="brand_name" maxlength="120" value="<?= ad_e($edit['brand_name'] ?? 'Bavarplast') ?>" />
         </div>
       </div>
     </div>

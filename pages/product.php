@@ -27,22 +27,48 @@ if ($product !== null) {
 
 if ($product) {
     $title = ad_service_localized_field($product, 'title');
-    $pageTitle = $title . ' | ' . __("brand");
-    $metaDescription = ad_service_localized_field($product, 'summary') ?: __("meta_description_default");
+    $metaTitle = trim((string) ($product['meta_title'] ?? ''));
+    $pageTitle = ($metaTitle !== '' ? $metaTitle : $title) . ' | ' . __("brand");
+    
+    $metaDescription = trim((string) ($product['meta_description'] ?? ''));
+    if ($metaDescription === '') {
+        $metaDescription = ad_service_localized_field($product, 'summary') ?: __("meta_description_default");
+    }
+    
+    $metaKeywords = trim((string) ($product['meta_keywords'] ?? ''));
+    
     $currentPath = 'product/' . ad_service_localized_slug($product);
     $ogImage = trim((string) ($product['cover'] ?? ''));
     if ($ogImage !== '') {
         $ogImage = ad_public_upload_url($ogImage);
     }
     $productUrl = ad_seo_page_url($currentPath);
-    $schemaLdNodes = [
-        ad_seo_schema_product([
-            'name' => $title,
-            'description' => ad_service_localized_field($product, 'summary'),
-            'image' => $ogImage,
-            'sku' => ad_service_localized_slug($product),
+    
+    // Build Product schema with all available fields
+    $productSchema = [
+        'name' => $title,
+        'description' => ad_service_localized_field($product, 'summary'),
+        'image' => $ogImage,
+        'sku' => trim((string) ($product['sku'] ?? '')) ?: ad_service_localized_slug($product),
+        'url' => $productUrl,
+        'brand' => ['@type' => 'Brand', 'name' => trim((string) ($product['brand_name'] ?? 'Bavarplast'))],
+    ];
+    
+    // Add price and availability if available
+    $price = $product['price'] ?? null;
+    if ($price !== null && $price !== '') {
+        $productSchema['offers'] = [
+            '@type' => 'Offer',
+            'price' => (float) $price,
+            'priceCurrency' => trim((string) ($product['currency'] ?? 'IRR')),
+            'availability' => 'https://schema.org/' . trim((string) ($product['availability'] ?? 'InStock')),
             'url' => $productUrl,
-        ]),
+            'seller' => ['@type' => 'Organization', '@id' => ad_seo_organization_id()],
+        ];
+    }
+    
+    $schemaLdNodes = [
+        ad_seo_schema_product($productSchema),
         ad_seo_schema_breadcrumb([
             ['name' => __('home'), 'path' => ''],
             ['name' => __('services'), 'path' => 'products'],
@@ -52,6 +78,7 @@ if ($product) {
 } else {
     $pageTitle = __("page_not_found") . ' | ' . __("brand");
     $metaDescription = __("page_not_found_desc");
+    $metaKeywords = '';
     $currentPath = 'product/' . $slug;
     $ogImage = '';
 }
@@ -115,7 +142,35 @@ $whatsapp = __('whatsapp_link');
                         </div>
                     </div>
                     <div class="col-lg-6 wow fadeInRight">
-                        <span class="badge bg-secondary text-white mb-3 px-3 py-2 rounded-pill"><?= __("product_no_price") ?></span>
+                        <?php
+                        $price = $product['price'] ?? null;
+                        $currency = trim((string) ($product['currency'] ?? 'IRR'));
+                        $availability = trim((string) ($product['availability'] ?? 'InStock'));
+                        $hasPrice = $price !== null && $price !== '';
+                        ?>
+                        <?php if ($hasPrice): ?>
+                            <div class="product-single__price mb-3" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                                <span class="badge bg-primary text-white px-3 py-2 rounded-pill fs-6">
+                                    <meta itemprop="priceCurrency" content="<?= htmlspecialchars($currency) ?>">
+                                    <meta itemprop="price" content="<?= htmlspecialchars((float) $price) ?>">
+                                    <link itemprop="availability" href="https://schema.org/<?= htmlspecialchars($availability) ?>">
+                                    <?php if ($currency === 'IRR'): ?>
+                                        <?= number_format((float) $price, 0, '.', ',') ?> ریال
+                                    <?php else: ?>
+                                        <?= htmlspecialchars($currency) ?> <?= number_format((float) $price, 2, '.', ',') ?>
+                                    <?php endif; ?>
+                                </span>
+                                <?php if ($availability === 'InStock'): ?>
+                                    <span class="text-success ms-2"><i class="fas fa-check-circle me-1"></i>موجود</span>
+                                <?php elseif ($availability === 'PreOrder'): ?>
+                                    <span class="text-warning ms-2"><i class="fas fa-clock me-1"></i>پیش‌سفارش</span>
+                                <?php else: ?>
+                                    <span class="text-danger ms-2"><i class="fas fa-times-circle me-1"></i>ناموجود</span>
+                                <?php endif; ?>
+                            </div>
+                        <?php else: ?>
+                            <span class="badge bg-secondary text-white mb-3 px-3 py-2 rounded-pill"><?= __("product_no_price") ?></span>
+                        <?php endif; ?>
                         <h1 class="display-5 mb-4"><?= htmlspecialchars($title) ?></h1>
                         <?php if ($summary !== ''): ?>
                             <p class="lead text-muted mb-4"><?= nl2br(htmlspecialchars($summary)) ?></p>

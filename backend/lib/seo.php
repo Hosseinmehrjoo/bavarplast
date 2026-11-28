@@ -841,7 +841,15 @@ function ad_seo_schema_article(array $opts): array
 }
 
 /**
- * @param array{name?: string, description?: string, image?: string, sku?: string, url?: string} $opts
+ * @param array{
+ *   name?: string,
+ *   description?: string,
+ *   image?: string,
+ *   sku?: string,
+ *   url?: string,
+ *   brand?: array{@type: string, name: string},
+ *   offers?: array{@type: string, price: float, priceCurrency: string, availability: string, url: string, seller: array}
+ * } $opts
  */
 function ad_seo_schema_product(array $opts): array
 {
@@ -851,7 +859,6 @@ function ad_seo_schema_product(array $opts): array
         'name' => $opts['name'] ?? '',
         'description' => $opts['description'] ?? '',
         'sku' => $opts['sku'] ?? '',
-        'brand' => ['@type' => 'Brand', 'name' => __('brand')],
     ];
     if ($canonical !== '') {
         $schema['url'] = $canonical;
@@ -859,6 +866,14 @@ function ad_seo_schema_product(array $opts): array
     $image = trim((string) ($opts['image'] ?? ''));
     if ($image !== '') {
         $schema['image'] = ad_seo_absolute_url($image);
+    }
+    if (!empty($opts['brand']) && is_array($opts['brand'])) {
+        $schema['brand'] = $opts['brand'];
+    } else {
+        $schema['brand'] = ['@type' => 'Brand', 'name' => __('brand')];
+    }
+    if (!empty($opts['offers']) && is_array($opts['offers'])) {
+        $schema['offers'] = $opts['offers'];
     }
 
     return ad_seo_schema_clean($schema);
