@@ -54,7 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $metaTitle = trim((string) ($_POST['meta_title'] ?? ''));
         $metaDescription = trim((string) ($_POST['meta_description'] ?? ''));
         $metaKeywords = trim((string) ($_POST['meta_keywords'] ?? ''));
-        $price = $_POST['price'] !== '' ? (float) $_POST['price'] : null;
+        $minWeight = $_POST['min_weight'] !== '' ? (float) $_POST['min_weight'] : null;
+        $maxWeight = $_POST['max_weight'] !== '' ? (float) $_POST['max_weight'] : null;
+        $pricePerKg = $_POST['price_per_kg'] !== '' ? (float) $_POST['price_per_kg'] : null;
         $currency = trim((string) ($_POST['currency'] ?? 'IRR'));
         $availability = trim((string) ($_POST['availability'] ?? 'InStock'));
         $sku = trim((string) ($_POST['sku'] ?? ''));
@@ -88,22 +90,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($id > 0) {
             $stmt = $db->prepare(
-                'UPDATE services SET title=?, slug=?, summary=?, content=?, meta_title=?, meta_description=?, meta_keywords=?, price=?, currency=?, availability=?, sku=?, brand_name=?, cover=?, sort_order=?, is_active=? WHERE id=?'
+                'UPDATE services SET title=?, slug=?, summary=?, content=?, meta_title=?, meta_description=?, meta_keywords=?, min_weight=?, max_weight=?, price_per_kg=?, currency=?, availability=?, sku=?, brand_name=?, cover=?, sort_order=?, is_active=? WHERE id=?'
             );
             $stmt->execute([
                 $title, $slug, $summary, $content, $metaTitle, $metaDescription, $metaKeywords,
-                $price, $currency, $availability, $sku, $brandName,
+                $minWeight, $maxWeight, $pricePerKg, $currency, $availability, $sku, $brandName,
                 $cover, $sort, $active, $id,
             ]);
             $msg = 'محصول به‌روزرسانی شد.';
         } else {
             $stmt = $db->prepare(
-                'INSERT INTO services (title, slug, summary, content, meta_title, meta_description, meta_keywords, price, currency, availability, sku, brand_name, cover, sort_order, is_active)
-                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                'INSERT INTO services (title, slug, summary, content, meta_title, meta_description, meta_keywords, min_weight, max_weight, price_per_kg, currency, availability, sku, brand_name, cover, sort_order, is_active)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
             );
             $stmt->execute([
                 $title, $slug, $summary, $content, $metaTitle, $metaDescription, $metaKeywords,
-                $price, $currency, $availability, $sku, $brandName,
+                $minWeight, $maxWeight, $pricePerKg, $currency, $availability, $sku, $brandName,
                 $cover, $sort, $active,
             ]);
             $msg = 'محصول افزوده شد.';
@@ -174,8 +176,16 @@ require __DIR__ . '/_layout_top.php';
       <h3 class="form-section__title">اطلاعات قیمت و موجودی (برای اسکیمای گوگل)</h3>
       <div class="form-grid">
         <div class="field">
-          <label>قیمت</label>
-          <input type="number" name="price" step="0.01" min="0" value="<?= ad_e($edit['price'] ?? '') ?>" placeholder="مثال: 500000" />
+          <label>حداقل وزن (کیلوگرم) — وزن اول</label>
+          <input type="number" name="min_weight" step="0.01" min="0" value="<?= ad_e($edit['min_weight'] ?? '') ?>" placeholder="مثال: 1000" />
+        </div>
+        <div class="field">
+          <label>حداکثر وزن (کیلوگرم) — وزن دوم</label>
+          <input type="number" name="max_weight" step="0.01" min="0" value="<?= ad_e($edit['max_weight'] ?? '') ?>" placeholder="مثال: 5000" />
+        </div>
+        <div class="field">
+          <label>قیمت به ازای هر کیلوگرم (تومان)</label>
+          <input type="number" name="price_per_kg" step="0.01" min="0" value="<?= ad_e($edit['price_per_kg'] ?? '') ?>" placeholder="مثال: 270000" />
         </div>
         <div class="field">
           <label>واحد پول</label>

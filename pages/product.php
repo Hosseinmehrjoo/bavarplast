@@ -44,6 +44,14 @@ if ($product) {
     }
     $productUrl = ad_seo_page_url($currentPath);
     
+    // Weight-based pricing fields
+    $minWeight = $product['min_weight'] ?? null;
+    $maxWeight = $product['max_weight'] ?? null;
+    $pricePerKg = $product['price_per_kg'] ?? null;
+    $currency = trim((string) ($product['currency'] ?? 'IRR'));
+    $availability = trim((string) ($product['availability'] ?? 'InStock'));
+    $hasWeightPricing = $minWeight !== null && $maxWeight !== null && $pricePerKg !== null;
+    
     // Build Product schema with all available fields
     $productSchema = [
         'name' => $title,
@@ -54,16 +62,17 @@ if ($product) {
         'brand' => ['@type' => 'Brand', 'name' => trim((string) ($product['brand_name'] ?? 'Bavarplast'))],
     ];
     
-    // Add price and availability if available
-    $price = $product['price'] ?? null;
-    if ($price !== null && $price !== '') {
+    // Add price and availability if available (weight-based pricing)
+    if ($hasWeightPricing) {
+        // For schema.org, we use the price per kg as the base price
         $productSchema['offers'] = [
             '@type' => 'Offer',
-            'price' => (float) $price,
-            'priceCurrency' => trim((string) ($product['currency'] ?? 'IRR')),
-            'availability' => 'https://schema.org/' . trim((string) ($product['availability'] ?? 'InStock')),
+            'price' => (float) $pricePerKg,
+            'priceCurrency' => $currency,
+            'availability' => 'https://schema.org/' . $availability,
             'url' => $productUrl,
             'seller' => ['@type' => 'Organization', '@id' => ad_seo_organization_id()],
+            'description' => 'قیمت به ازای هر کیلوگرم. وزن قابل سفارش: ' . number_format((float) $minWeight, 0, '.', ',') . ' تا ' . number_format((float) $maxWeight, 0, '.', ',') . ' کیلوگرم',
         ];
     }
     
@@ -143,31 +152,95 @@ $whatsapp = __('whatsapp_link');
                     </div>
                     <div class="col-lg-6 wow fadeInRight">
                         <?php
-                        $price = $product['price'] ?? null;
+                        $minWeight = $product['min_weight'] ?? null;
+                        $maxWeight = $product['max_weight'] ?? null;
+                        $pricePerKg = $product['price_per_kg'] ?? null;
                         $currency = trim((string) ($product['currency'] ?? 'IRR'));
                         $availability = trim((string) ($product['availability'] ?? 'InStock'));
-                        $hasPrice = $price !== null && $price !== '';
+                        $hasWeightPricing = $minWeight !== null && $maxWeight !== null && $pricePerKg !== null;
                         ?>
-                        <?php if ($hasPrice): ?>
-                            <div class="product-single__price mb-3" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-                                <span class="badge bg-primary text-white px-3 py-2 rounded-pill fs-6">
-                                    <meta itemprop="priceCurrency" content="<?= htmlspecialchars($currency) ?>">
-                                    <meta itemprop="price" content="<?= htmlspecialchars((float) $price) ?>">
-                                    <link itemprop="availability" href="https://schema.org/<?= htmlspecialchars($availability) ?>">
-                                    <?php if ($currency === 'IRR'): ?>
-                                        <?= number_format((float) $price, 0, '.', ',') ?> ریال
-                                    <?php else: ?>
-                                        <?= htmlspecialchars($currency) ?> <?= number_format((float) $price, 2, '.', ',') ?>
-                                    <?php endif; ?>
-                                </span>
+                        <?php if ($hasWeightPricing): ?>
+                            <div class="product-single__price mb-4" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label fw-bold mb-1">وزن سفارش (کیلوگرم)</label>
+                                        <div class="input-group">
+                                            <input
+                                                type="number"
+                                                id="weightInput"
+                                                name="weight"
+                                                class="form-control form-control-lg text-center"
+                                                min="<?= htmlspecialchars(number_format((float) $minWeight, 0, '.', '')) ?>"
+                                                max="<?= htmlspecialchars(number_format((float) $maxWeight, 0, '.', '')) ?>"
+                                                step="1"
+                                                value="<?= htmlspecialchars(number_format((float) $minWeight, 0, '.', '')) ?>"
+                                                required
+                                            >
+                                            <span class="input-group-text">کیلوگرم</span>
+                                        </div>
+                                        <div class="form-text text-muted mt-1">حداقل: <?= number_format((float) $minWeight, 0, '.', ',') ?> کیلوگرم — حداکثر: <?= number_format((float) $maxWeight, 0, '.', ',') ?> کیلوگرم</div>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                                            <div class="text-center text-md-start">
+                                                <div class="text-muted small mb-1">قیمت به ازای هر کیلوگرم</div>
+                                                <div class="fw-bold fs-4 text-primary" id="pricePerKgDisplay">
+                                                    <?php if ($currency === 'IRR'): ?>
+                                                        <meta itemprop="priceCurrency" content="<?= htmlspecialchars($currency) ?>">
+                                                        <meta itemprop="price" content="<?= htmlspecialchars((float) $pricePerKg) ?>">
+                                                        <link itemprop="availability" href="https://schema.org/<?= htmlspecialchars($availability) ?>">
+                                                        <?= number_format((float) $pricePerKg, 0, '.', ',') ?> تومان<br>
+                                                        <small class="text-muted">(به ازای هر کیلوگرم)</small>
+                                                    <?php else: ?>
+                                                        <?= htmlspecialchars($currency) ?> <?= number_format((float) $pricePerKg, 2, '.', ',') ?><br>
+                                                        <small class="text-muted">(به ازای هر کیلوگرم)</small>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </div>
+                                            <div class="text-center text-md-end">
+                                                <div class="text-muted small mb-1">مبلغ قابل پرداخت</div>
+                                                <div class="fw-bold fs-3 text-success" id="totalPriceDisplay"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
                                 <?php if ($availability === 'InStock'): ?>
-                                    <span class="text-success ms-2"><i class="fas fa-check-circle me-1"></i>موجود</span>
+                                    <div class="mt-3">
+                                        <span class="text-success"><i class="fas fa-check-circle me-1"></i>موجود</span>
+                                    </div>
                                 <?php elseif ($availability === 'PreOrder'): ?>
-                                    <span class="text-warning ms-2"><i class="fas fa-clock me-1"></i>پیش‌سفارش</span>
+                                    <div class="mt-3">
+                                        <span class="text-warning"><i class="fas fa-clock me-1"></i>پیش‌سفارش</span>
+                                    </div>
                                 <?php else: ?>
-                                    <span class="text-danger ms-2"><i class="fas fa-times-circle me-1"></i>ناموجود</span>
+                                    <div class="mt-3">
+                                        <span class="text-danger"><i class="fas fa-times-circle me-1"></i>ناموجود</span>
+                                    </div>
                                 <?php endif; ?>
                             </div>
+                            
+                            <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const weightInput = document.getElementById('weightInput');
+                                const pricePerKg = <?= (float) $pricePerKg ?>;
+                                const currency = '<?= htmlspecialchars($currency) ?>';
+                                const totalPriceDisplay = document.getElementById('totalPriceDisplay');
+                                
+                                function updateTotal() {
+                                    const weight = parseFloat(weightInput.value) || 0;
+                                    const total = weight * pricePerKg;
+                                    if (currency === 'IRR') {
+                                        totalPriceDisplay.textContent = total.toLocaleString('fa-IR') + ' تومان';
+                                    } else {
+                                        totalPriceDisplay.textContent = currency + ' ' + total.toLocaleString('fa-IR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                                    }
+                                }
+                                
+                                weightInput.addEventListener('input', updateTotal);
+                                updateTotal();
+                            });
+                            </script>
                         <?php else: ?>
                             <span class="badge bg-secondary text-white mb-3 px-3 py-2 rounded-pill"><?= __("product_no_price") ?></span>
                         <?php endif; ?>
