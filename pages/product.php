@@ -6,6 +6,7 @@ require_once __DIR__ . '/../backend/lib/db.php';
 require_once __DIR__ . '/../backend/lib/helpers.php';
 require_once __DIR__ . '/../backend/lib/services.php';
 require_once __DIR__ . '/../backend/lib/seo.php';
+require_once __DIR__ . '/../backend/lib/reviews.php';
 require_once __DIR__ . '/../router.php';
 
 $currentLang = getCurrentLanguage();
@@ -23,6 +24,49 @@ if ($product !== null) {
             break;
         }
     }
+}
+
+// Customer reviews: anyone can submit with a name only; the admin approves before they show up
+$reviewMessage = '';
+$reviewMessageType = '';
+$reviewForm = ['name' => '', 'rating' => 5, 'body' => ''];
+$approvedReviews = [];
+$reviewSummary = ['count' => 0, 'avg' => 0.0];
+
+if ($product !== null) {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['review_submit'])) {
+        $reviewForm['name'] = trim((string) ($_POST['review_name'] ?? ''));
+        $reviewForm['rating'] = (int) ($_POST['review_rating'] ?? 5);
+        $reviewForm['body'] = trim((string) ($_POST['review_body'] ?? ''));
+
+        // Honeypot: bots fill it, humans never see it
+        if (trim((string) ($_POST['website'] ?? '')) !== '') {
+            $reviewMessageType = 'ok';
+            $reviewMessage = 'نظر شما ثبت شد و پس از تایید مدیر نمایش داده می‌شود.';
+            $reviewForm = ['name' => '', 'rating' => 5, 'body' => ''];
+        } else {
+            try {
+                ad_reviews_create(
+                    (int) $product['id'],
+                    $reviewForm['name'],
+                    $reviewForm['rating'],
+                    $reviewForm['body']
+                );
+                $reviewMessageType = 'ok';
+                $reviewMessage = 'نظر شما ثبت شد و پس از تایید مدیر نمایش داده می‌شود.';
+                $reviewForm = ['name' => '', 'rating' => 5, 'body' => ''];
+            } catch (RuntimeException $e) {
+                $reviewMessageType = 'err';
+                $reviewMessage = $e->getMessage();
+            } catch (Throwable $e) {
+                $reviewMessageType = 'err';
+                $reviewMessage = 'ثبت نظر انجام نشد. لطفاً دوباره تلاش کنید.';
+            }
+        }
+    }
+
+    $approvedReviews = ad_reviews_approved_for_service((int) $product['id']);
+    $reviewSummary = ad_reviews_summary((int) $product['id']);
 }
 
 if ($product) {
@@ -104,6 +148,28 @@ if ($product) {
         $ratingValue = 5.0;
     }
 
+    // Approved customer reviews (real data from the site) take precedence over the manual values
+    $schemaReviews = [];
+    foreach (array_slice($approvedReviews, 0, 10) as $approvedReview) {
+        $schemaReviews[] = [
+            '@type' => 'Review',
+            'author' => ['@type' => 'Person', 'name' => (string) $approvedReview['author_name']],
+            'reviewRating' => [
+                '@type' => 'Rating',
+                'ratingValue' => (int) $approvedReview['rating'],
+                'bestRating' => 5,
+                'worstRating' => 1,
+            ],
+            'reviewBody' => (string) $approvedReview['body'],
+            'datePublished' => mb_substr((string) ($approvedReview['created_at'] ?? ''), 0, 10),
+        ];
+    }
+
+    if ($reviewSummary['count'] > 0) {
+        $ratingValue = (float) $reviewSummary['avg'];
+        $reviewCount = (int) $reviewSummary['count'];
+    }
+
     if ($ratingValue > 0 && $reviewCount > 0) {
         $productSchema['aggregateRating'] = [
             '@type' => 'AggregateRating',
@@ -114,7 +180,9 @@ if ($product) {
         ];
     }
 
-    if ($reviewBody !== '' && $reviewAuthor !== '') {
+    if ($schemaReviews !== []) {
+        $productSchema['review'] = $schemaReviews;
+    } elseif ($reviewBody !== '' && $reviewAuthor !== '') {
         $productSchema['review'] = [
             [
                 '@type' => 'Review',
@@ -382,21 +450,91 @@ foreach ($tiers as $tierIndex => $tier) {
                     </div>
                 <?php endif; ?>
 
-                <?php if ($reviewBody !== '' && $reviewAuthor !== ''): ?>
-                    <div class="row mt-5 wow fadeInUp">
-                        <div class="col-12">
-                            <div class="product-single__review bg-light rounded-4 p-4 p-lg-5">
-                                <h2 class="h4 text-primary mb-3"><?= htmlspecialchars(__("testimonials")) ?></h2>
+                <div class="row g-4 mt-5 wow fadeInUp" id="reviews">
+                    <div class="col-lg-8">
+                        <div class="product-single__reviews bg-light rounded-4 p-4 p-lg-5 h-100">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                                <h2 class="h4 text-primary mb-0"><?= htmlspecialchars(__("testimonials")) ?></h2>
+                                <?php if ($reviewSummary['count'] > 0): ?>
+                                    <span class="text-muted small">
+                                        <span class="text-warning">
+                                            <?php for ($star = 1; $star <= 5; $star++): ?>
+                                                <i class="<?= $star <= round((float) $reviewSummary['avg']) ? 'fas' : 'far' ?> fa-star"></i>
+                                            <?php endfor; ?>
+                                        </span>
+                                        <?= htmlspecialchars(number_format((float) $reviewSummary['avg'], 1, '.', '')) ?> از ۵
+                                        · <?= htmlspecialchars(number_format((int) $reviewSummary['count'], 0, '.', ',')) ?> نظر تاییدشده
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+
+                            <?php if ($reviewMessage !== ''): ?>
+                                <div class="alert <?= $reviewMessageType === 'ok' ? 'alert-success' : 'alert-danger' ?> py-2 px-3 small" role="status"><?= htmlspecialchars($reviewMessage) ?></div>
+                            <?php endif; ?>
+
+                            <?php if ($approvedReviews !== []): ?>
+                                <div class="d-flex flex-column gap-3">
+                                    <?php foreach ($approvedReviews as $approvedReview): ?>
+                                        <?php $approvedRating = max(1, min(5, (int) $approvedReview['rating'])); ?>
+                                        <div class="bg-white rounded-3 p-3 border">
+                                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                                <strong><?= htmlspecialchars((string) $approvedReview['author_name']) ?></strong>
+                                                <span class="text-warning small">
+                                                    <?php for ($star = 1; $star <= 5; $star++): ?>
+                                                        <i class="<?= $star <= $approvedRating ? 'fas' : 'far' ?> fa-star"></i>
+                                                    <?php endfor; ?>
+                                                </span>
+                                            </div>
+                                            <p class="mb-1"><?= nl2br(htmlspecialchars((string) $approvedReview['body'])) ?></p>
+                                            <div class="text-muted small" dir="ltr"><?= htmlspecialchars(mb_substr((string) $approvedReview['created_at'], 0, 10)) ?></div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php elseif ($reviewBody !== '' && $reviewAuthor !== ''): ?>
                                 <blockquote class="mb-0">
                                     <p class="mb-2"><?= nl2br(htmlspecialchars($reviewBody)) ?></p>
                                     <footer class="blockquote-footer text-muted">
                                         <?= htmlspecialchars($reviewAuthor) ?><?php if ($reviewDate !== ''): ?> — <span dir="ltr"><?= htmlspecialchars($reviewDate) ?></span><?php endif; ?>
                                     </footer>
                                 </blockquote>
-                            </div>
+                            <?php else: ?>
+                                <p class="text-muted mb-0">هنوز نظری برای این محصول ثبت نشده است. اولین نفری باشید که نظر می‌دهد.</p>
+                            <?php endif; ?>
                         </div>
                     </div>
-                <?php endif; ?>
+                    <div class="col-lg-4">
+                        <div class="bg-white border rounded-4 p-4 h-100">
+                            <h3 class="h5 text-primary mb-1">ثبت نظر شما</h3>
+                            <p class="text-muted small mb-3">فقط نام خود را وارد کنید؛ نظر پس از تایید مدیر نمایش داده می‌شود.</p>
+                            <form method="post" action="<?= htmlspecialchars($productUrl) ?>#reviews" class="d-flex flex-column gap-3">
+                                <div>
+                                    <label class="form-label small fw-bold" for="review_name">نام شما</label>
+                                    <input type="text" class="form-control" id="review_name" name="review_name" maxlength="120" required value="<?= htmlspecialchars((string) $reviewForm['name']) ?>" />
+                                </div>
+                                <div>
+                                    <label class="form-label small fw-bold" for="review_rating">امتیاز</label>
+                                    <select class="form-select" id="review_rating" name="review_rating">
+                                        <?php foreach ([5 => '۵ — عالی', 4 => '۴ — خوب', 3 => '۳ — متوسط', 2 => '۲ — ضعیف', 1 => '۱ — خیلی ضعیف'] as $value => $label): ?>
+                                            <option value="<?= (int) $value ?>"<?= (int) $reviewForm['rating'] === (int) $value ? ' selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="form-label small fw-bold" for="review_body">متن نظر</label>
+                                    <textarea class="form-control" id="review_body" name="review_body" rows="4" maxlength="2000" required><?= htmlspecialchars((string) $reviewForm['body']) ?></textarea>
+                                </div>
+                                <div style="position:absolute;left:-9999px" aria-hidden="true">
+                                    <label for="review_website">وب‌سایت</label>
+                                    <input type="text" id="review_website" name="website" tabindex="-1" autocomplete="off" />
+                                </div>
+                                <input type="hidden" name="review_submit" value="1" />
+                                <button type="submit" class="btn btn-primary border-secondary rounded-pill py-3 px-4">
+                                    <i class="fas fa-paper-plane me-2"></i>ارسال نظر
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
 
                 <?php if ($others !== []): ?>
                     <div class="mt-5 pt-5 border-top">
