@@ -162,9 +162,6 @@ CREATE TABLE IF NOT EXISTS `services` (
   `meta_title` VARCHAR(255) NOT NULL DEFAULT '',
   `meta_description` VARCHAR(500) NOT NULL DEFAULT '',
   `meta_keywords` VARCHAR(500) NOT NULL DEFAULT '',
-  `min_weight` DECIMAL(10,2) NULL DEFAULT NULL,
-  `max_weight` DECIMAL(10,2) NULL DEFAULT NULL,
-  `price_per_kg` DECIMAL(15,2) NULL DEFAULT NULL,
   `currency` CHAR(3) NOT NULL DEFAULT 'IRR',
   `availability` ENUM('InStock','OutOfStock','PreOrder') NOT NULL DEFAULT 'InStock',
   `sku` VARCHAR(80) NOT NULL DEFAULT '',
@@ -176,6 +173,20 @@ CREATE TABLE IF NOT EXISTS `services` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_services_slug` (`slug`),
   KEY `idx_services_active_sort` (`is_active`, `sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `service_pricing_tiers` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `service_id` INT UNSIGNED NOT NULL,
+  `min_weight` DECIMAL(10,2) NOT NULL,
+  `max_weight` DECIMAL(10,2) NULL DEFAULT NULL,
+  `price_per_kg` DECIMAL(15,2) NULL DEFAULT NULL,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_spt_service_sort` (`service_id`, `sort_order`),
+  CONSTRAINT `fk_spt_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `portfolio_technologies` (

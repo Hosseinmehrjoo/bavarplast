@@ -29,29 +29,28 @@ if ($product) {
     $title = ad_service_localized_field($product, 'title');
     $metaTitle = trim((string) ($product['meta_title'] ?? ''));
     $pageTitle = ($metaTitle !== '' ? $metaTitle : $title) . ' | ' . __("brand");
-    
+
     $metaDescription = trim((string) ($product['meta_description'] ?? ''));
     if ($metaDescription === '') {
         $metaDescription = ad_service_localized_field($product, 'summary') ?: __("meta_description_default");
     }
-    
+
     $metaKeywords = trim((string) ($product['meta_keywords'] ?? ''));
-    
+
     $currentPath = 'product/' . ad_service_localized_slug($product);
     $ogImage = trim((string) ($product['cover'] ?? ''));
     if ($ogImage !== '') {
         $ogImage = ad_public_upload_url($ogImage);
     }
     $productUrl = ad_seo_page_url($currentPath);
-    
-    // Weight-based pricing fields
-    $minWeight = $product['min_weight'] ?? null;
-    $maxWeight = $product['max_weight'] ?? null;
-    $pricePerKg = $product['price_per_kg'] ?? null;
+
+    $tiers = $product['pricing_tiers'] ?? [];
     $currency = trim((string) ($product['currency'] ?? 'IRR'));
     $availability = trim((string) ($product['availability'] ?? 'InStock'));
-    $hasWeightPricing = $minWeight !== null && $maxWeight !== null && $pricePerKg !== null;
-    
+
+    // Default tier = lowest minimum weight (tiers are ordered by sort_order)
+    $defaultTier = $tiers !== [] ? $tiers[0] : null;
+
     // Build Product schema with all available fields
     $productSchema = [
         'name' => $title,
@@ -61,21 +60,20 @@ if ($product) {
         'url' => $productUrl,
         'brand' => ['@type' => 'Brand', 'name' => trim((string) ($product['brand_name'] ?? 'Bavarplast'))],
     ];
-    
-    // Add price and availability if available (weight-based pricing)
-    if ($hasWeightPricing) {
-        // For schema.org, we use the price per kg as the base price
+
+    // Google sees the default (lowest) tier price
+    if ($defaultTier !== null && $defaultTier['price_per_kg'] !== null && $defaultTier['price_per_kg'] !== '') {
         $productSchema['offers'] = [
             '@type' => 'Offer',
-            'price' => (float) $pricePerKg,
-            'priceCurrency' => $currency,
+            'price' => (float) $defaultTier['price_per_kg'],
+            'priceCurrency' => $currency === 'IRR' ? 'IRR' : $currency,
             'availability' => 'https://schema.org/' . $availability,
             'url' => $productUrl,
             'seller' => ['@type' => 'Organization', '@id' => ad_seo_organization_id()],
-            'description' => 'قیمت به ازای هر کیلوگرم. وزن قابل سفارش: ' . number_format((float) $minWeight, 0, '.', ',') . ' تا ' . number_format((float) $maxWeight, 0, '.', ',') . ' کیلوگرم',
+            'description' => 'قیمت به ازای هر کیلوگرم برای بازه‌های وزنی مختلف.',
         ];
     }
-    
+
     $schemaLdNodes = [
         ad_seo_schema_product($productSchema),
         ad_seo_schema_breadcrumb([
@@ -90,6 +88,10 @@ if ($product) {
     $metaKeywords = '';
     $currentPath = 'product/' . $slug;
     $ogImage = '';
+    $tiers = [];
+    $currency = 'IRR';
+    $availability = 'InStock';
+    $defaultTier = null;
 }
 
 if (!$product) {
@@ -107,6 +109,30 @@ if (in_array($productKey, ['red', 'black', 'blue'], true)) {
     $contactUrl .= '?product=' . rawurlencode($productKey);
 }
 $whatsapp = __('whatsapp_link');
+
+// Build tier options for the dropdown
+$tierOptions = [];
+foreach ($tiers as $tier) {
+    $min = (float) $tier['min_weight'];
+    $max = $tier['max_weight'] !== null && $tier['max_weight'] !== '' ? (float) $tier['max_weight'] : null;
+    $price = $tier['price_per_kg'] !== null && $tier['price_per_kg'] !== '' ? (float) $tier['price_per_kg'] : null;
+    $rangeLabel = number_format($min, 0, '.', ',') . ' کیلو';
+    if ($max !== null) {
+        $rangeLabel .= ' تا ' . number_format($max, 0, '.', ',') . ' کیلو';
+    } else {
+        $rangeLabel .= ' به بالا';
+    }
+    $priceLabel = $price !== null
+        ? number_format($price, 0, '.', ',') . ' تومان هر کیلو'
+        : 'تماس بگیرید';
+    $tierOptions[] = [
+        'min' => $min,
+        'max' => $max,
+        'price' => $price,
+        'rangeLabel' => $rangeLabel,
+        'priceLabel' => $priceLabel,
+    ];
+}
 ?>
 
     <div class="container-fluid bg-breadcrumb">
@@ -151,60 +177,43 @@ $whatsapp = __('whatsapp_link');
                         </div>
                     </div>
                     <div class="col-lg-6 wow fadeInRight">
-                        <?php
-                        $minWeight = $product['min_weight'] ?? null;
-                        $maxWeight = $product['max_weight'] ?? null;
-                        $pricePerKg = $product['price_per_kg'] ?? null;
-                        $currency = trim((string) ($product['currency'] ?? 'IRR'));
-                        $availability = trim((string) ($product['availability'] ?? 'InStock'));
-                        $hasWeightPricing = $minWeight !== null && $maxWeight !== null && $pricePerKg !== null;
-                        ?>
-                        <?php if ($hasWeightPricing): ?>
+                        <?php if ($tierOptions !== []): ?>
                             <div class="product-single__price mb-4" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
-                                <div class="row g-3 align-items-center">
-                                    <div class="col-12 col-md-6">
-                                        <label class="form-label fw-bold mb-1">وزن سفارش (کیلوگرم)</label>
-                                        <div class="input-group">
-                                            <input
-                                                type="number"
-                                                id="weightInput"
-                                                name="weight"
-                                                class="form-control form-control-lg text-center"
-                                                min="<?= htmlspecialchars(number_format((float) $minWeight, 0, '.', '')) ?>"
-                                                max="<?= htmlspecialchars(number_format((float) $maxWeight, 0, '.', '')) ?>"
-                                                step="1"
-                                                value="<?= htmlspecialchars(number_format((float) $minWeight, 0, '.', '')) ?>"
-                                                required
-                                            >
-                                            <span class="input-group-text">کیلوگرم</span>
+                                <label class="form-label fw-bold mb-2" for="tierSelect">انتخاب بازه وزنی و قیمت</label>
+                                <select id="tierSelect" class="form-select form-select-lg mb-3">
+                                    <?php foreach ($tierOptions as $i => $opt): ?>
+                                        <option
+                                            value="<?= $i ?>"
+                                            data-min="<?= htmlspecialchars((string) $opt['min']) ?>"
+                                            data-max="<?= $opt['max'] !== null ? htmlspecialchars((string) $opt['max']) : '' ?>"
+                                            data-price="<?= $opt['price'] !== null ? htmlspecialchars((string) $opt['price']) : '' ?>"
+                                            <?= $i === 0 ? 'selected' : '' ?>
+                                        ><?= htmlspecialchars($opt['rangeLabel']) ?> — <?= htmlspecialchars($opt['priceLabel']) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+
+                                <div class="p-3 rounded-3 bg-light">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <div>
+                                            <div class="text-muted small mb-1">بازه وزنی انتخاب شده</div>
+                                            <div class="fw-semibold" id="tierRangeDisplay"><?= htmlspecialchars($tierOptions[0]['rangeLabel']) ?></div>
                                         </div>
-                                        <div class="form-text text-muted mt-1">حداقل: <?= number_format((float) $minWeight, 0, '.', ',') ?> کیلوگرم — حداکثر: <?= number_format((float) $maxWeight, 0, '.', ',') ?> کیلوگرم</div>
-                                    </div>
-                                    <div class="col-12 col-md-6">
-                                        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-                                            <div class="text-center text-md-start">
-                                                <div class="text-muted small mb-1">قیمت به ازای هر کیلوگرم</div>
-                                                <div class="fw-bold fs-4 text-primary" id="pricePerKgDisplay">
-                                                    <?php if ($currency === 'IRR'): ?>
-                                                        <meta itemprop="priceCurrency" content="<?= htmlspecialchars($currency) ?>">
-                                                        <meta itemprop="price" content="<?= htmlspecialchars((float) $pricePerKg) ?>">
-                                                        <link itemprop="availability" href="https://schema.org/<?= htmlspecialchars($availability) ?>">
-                                                        <?= number_format((float) $pricePerKg, 0, '.', ',') ?> تومان<br>
-                                                        <small class="text-muted">(به ازای هر کیلوگرم)</small>
-                                                    <?php else: ?>
-                                                        <?= htmlspecialchars($currency) ?> <?= number_format((float) $pricePerKg, 2, '.', ',') ?><br>
-                                                        <small class="text-muted">(به ازای هر کیلوگرم)</small>
-                                                    <?php endif; ?>
-                                                </div>
-                                            </div>
-                                            <div class="text-center text-md-end">
-                                                <div class="text-muted small mb-1">مبلغ قابل پرداخت</div>
-                                                <div class="fw-bold fs-3 text-success" id="totalPriceDisplay"></div>
+                                        <div class="text-end">
+                                            <div class="text-muted small mb-1">قیمت به ازای هر کیلوگرم</div>
+                                            <div class="fw-bold fs-4 text-primary" id="tierPriceDisplay">
+                                                <?php if ($tierOptions[0]['price'] !== null): ?>
+                                                    <meta itemprop="priceCurrency" content="<?= htmlspecialchars($currency === 'IRR' ? 'IRR' : $currency) ?>">
+                                                    <meta itemprop="price" content="<?= htmlspecialchars((string) $tierOptions[0]['price']) ?>">
+                                                    <link itemprop="availability" href="https://schema.org/<?= htmlspecialchars($availability) ?>">
+                                                    <?= number_format($tierOptions[0]['price'], 0, '.', ',') ?> تومان
+                                                <?php else: ?>
+                                                    تماس بگیرید
+                                                <?php endif; ?>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <?php if ($availability === 'InStock'): ?>
                                     <div class="mt-3">
                                         <span class="text-success"><i class="fas fa-check-circle me-1"></i>موجود</span>
@@ -219,29 +228,43 @@ $whatsapp = __('whatsapp_link');
                                     </div>
                                 <?php endif; ?>
                             </div>
-                            
+
                             <script>
-                            document.addEventListener('DOMContentLoaded', function() {
-                                const weightInput = document.getElementById('weightInput');
-                                const pricePerKg = <?= (float) $pricePerKg ?>;
-                                const currency = '<?= htmlspecialchars($currency) ?>';
-                                const totalPriceDisplay = document.getElementById('totalPriceDisplay');
-                                
-                                function updateTotal() {
-                                    const weight = parseFloat(weightInput.value) || 0;
-                                    const total = weight * pricePerKg;
+                            document.addEventListener('DOMContentLoaded', function () {
+                                var select = document.getElementById('tierSelect');
+                                var priceDisplay = document.getElementById('tierPriceDisplay');
+                                var rangeDisplay = document.getElementById('tierRangeDisplay');
+                                var currency = '<?= htmlspecialchars($currency) ?>';
+
+                                function formatPrice(value) {
+                                    var num = parseFloat(value);
+                                    if (isNaN(num)) { return 'تماس بگیرید'; }
                                     if (currency === 'IRR') {
-                                        totalPriceDisplay.textContent = total.toLocaleString('fa-IR') + ' تومان';
-                                    } else {
-                                        totalPriceDisplay.textContent = currency + ' ' + total.toLocaleString('fa-IR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                                        return num.toLocaleString('fa-IR') + ' تومان';
                                     }
+                                    return num.toLocaleString('fa-IR') + ' ' + currency;
                                 }
-                                
-                                weightInput.addEventListener('input', updateTotal);
-                                updateTotal();
+
+                                function update() {
+                                    var opt = select.options[select.selectedIndex];
+                                    var price = opt.getAttribute('data-price');
+                                    var min = opt.getAttribute('data-min');
+                                    var max = opt.getAttribute('data-max');
+                                    var rangeLabel = parseFloat(min).toLocaleString('fa-IR') + ' کیلو';
+                                    if (max !== '') {
+                                        rangeLabel += ' تا ' + parseFloat(max).toLocaleString('fa-IR') + ' کیلو';
+                                    } else {
+                                        rangeLabel += ' به بالا';
+                                    }
+                                    rangeDisplay.textContent = rangeLabel;
+                                    priceDisplay.textContent = formatPrice(price);
+                                }
+
+                                select.addEventListener('change', update);
                             });
                             </script>
-                        <?php else: ?>
+                        <?php endif; ?>
+                        <?php if ($tierOptions === []): ?>
                             <span class="badge bg-secondary text-white mb-3 px-3 py-2 rounded-pill"><?= __("product_no_price") ?></span>
                         <?php endif; ?>
                         <h1 class="display-5 mb-4"><?= htmlspecialchars($title) ?></h1>

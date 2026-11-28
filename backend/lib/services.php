@@ -27,6 +27,8 @@ function ad_services_ensure_schema(): void
         return;
     }
     $db = ad_db();
+
+    // Create services table (without old pricing columns)
     $db->exec(
         "CREATE TABLE IF NOT EXISTS `services` (
           `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -39,9 +41,6 @@ function ad_services_ensure_schema(): void
           `meta_title` VARCHAR(255) NOT NULL DEFAULT '',
           `meta_description` VARCHAR(500) NOT NULL DEFAULT '',
           `meta_keywords` VARCHAR(500) NOT NULL DEFAULT '',
-          `min_weight` DECIMAL(10,2) NULL DEFAULT NULL,
-          `max_weight` DECIMAL(10,2) NULL DEFAULT NULL,
-          `price_per_kg` DECIMAL(15,2) NULL DEFAULT NULL,
           `currency` CHAR(3) NOT NULL DEFAULT 'IRR',
           `availability` ENUM('InStock','OutOfStock','PreOrder') NOT NULL DEFAULT 'InStock',
           `sku` VARCHAR(80) NOT NULL DEFAULT '',
@@ -56,15 +55,37 @@ function ad_services_ensure_schema(): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 
-    // Add additional columns if they don't exist (for existing installations)
+    // Create service_pricing_tiers table
+    $db->exec(
+        "CREATE TABLE IF NOT EXISTS `service_pricing_tiers` (
+          `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+          `service_id` INT UNSIGNED NOT NULL,
+          `min_weight` DECIMAL(10,2) NOT NULL,
+          `max_weight` DECIMAL(10,2) NULL DEFAULT NULL,
+          `price_per_kg` DECIMAL(15,2) NULL DEFAULT NULL,
+          `sort_order` INT NOT NULL DEFAULT 0,
+          `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          `updated_at` DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (`id`),
+          KEY `idx_spt_service_sort` (`service_id`, `sort_order`),
+          CONSTRAINT `fk_spt_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+
+    // Migration: Remove old pricing columns from services if they exist
     $cols = $db->query('SHOW COLUMNS FROM services')->fetchAll(PDO::FETCH_COLUMN);
+    $oldCols = ['min_weight', 'max_weight', 'price_per_kg'];
+    foreach ($oldCols as $col) {
+        if (in_array($col, $cols, true)) {
+            $db->exec("ALTER TABLE services DROP COLUMN `$col`");
+        }
+    }
+
+    // Add additional columns if they don't exist (for existing installations)
     $extraCols = [
         'meta_title' => "VARCHAR(255) NOT NULL DEFAULT ''",
         'meta_description' => "VARCHAR(500) NOT NULL DEFAULT ''",
         'meta_keywords' => "VARCHAR(500) NOT NULL DEFAULT ''",
-        'min_weight' => "DECIMAL(10,2) NULL DEFAULT NULL",
-        'max_weight' => "DECIMAL(10,2) NULL DEFAULT NULL",
-        'price_per_kg' => "DECIMAL(15,2) NULL DEFAULT NULL",
         'currency' => "CHAR(3) NOT NULL DEFAULT 'IRR'",
         'availability' => "ENUM('InStock','OutOfStock','PreOrder') NOT NULL DEFAULT 'InStock'",
         'sku' => "VARCHAR(80) NOT NULL DEFAULT ''",
@@ -104,6 +125,19 @@ function ad_services_ensure_schema(): void
 }
 
 /**
+ * @return list<array<string, mixed>>
+ */
+function ad_service_get_pricing_tiers(int $serviceId): array
+{
+    ad_services_ensure_schema();
+    $stmt = ad_db()->prepare(
+        'SELECT * FROM service_pricing_tiers WHERE service_id = ? ORDER BY sort_order ASC, min_weight ASC'
+    );
+    $stmt->execute([$serviceId]);
+    return $stmt->fetchAll() ?: [];
+}
+
+/**
  * @return array<string, mixed>|null
  */
 function ad_service_find_by_slug(string $slug): ?array
@@ -121,7 +155,11 @@ function ad_service_find_by_slug(string $slug): ?array
     );
     $stmt->execute([$slug, $slug, $slug, $slug, $slug]);
     $row = $stmt->fetch();
-    return $row ? ad_service_normalize_public_row($row) : null;
+    if ($row) {
+        $row = ad_service_normalize_public_row($row);
+        $row['pricing_tiers'] = ad_service_get_pricing_tiers((int) $row['id']);
+    }
+    return $row ?: null;
 }
 
 /**
