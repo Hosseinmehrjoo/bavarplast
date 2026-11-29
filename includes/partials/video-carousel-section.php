@@ -26,8 +26,8 @@ $sectionExtraClass = $videoPlacement === 'home_products' ? ' bavarplast-videos-s
          hidden
          aria-hidden="true">
     <?php
-    $videoFloaterA = root_asset('assets/images/uploads/services/9055030c1a700415.webp');
-    $videoFloaterB = root_asset('assets/images/uploads/services/08881aee7d7b7c57.webp');
+    $videoFloaterA = asset_url('img/service-1.jpg');
+    $videoFloaterB = asset_url('img/service-2.jpg');
     $videoFloaters = [
         ['src' => $videoFloaterA, 'x' => '-560px', 'y' => '16%', 's' => '168px', 'r' => '-10deg', 'd' => '0.05s', 'in' => '210px', 'far' => false],
         ['src' => $videoFloaterB, 'x' => '-430px', 'y' => '58%', 's' => '112px', 'r' => '7deg', 'd' => '0.22s', 'in' => '160px', 'far' => false],

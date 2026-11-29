@@ -84,6 +84,9 @@ $loadSiteVideos = $loadSiteVideos ?? ($loadSiteVideos ?? false);
     </div>
     <!-- Copyright End -->
 
+    <!-- Enamad Trust Seal -->
+    <a referrerpolicy="origin" target="_blank" href="https://trustseal.enamad.ir/?id=8985790&amp;Code=njKKw1pFixapU0TV9p20jrIV4TQOjD3A"><img referrerpolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=8985790&amp;Code=njKKw1pFixapU0TV9p20jrIV4TQOjD3A" alt="" style="cursor:pointer" code="njKKw1pFixapU0TV9p20jrIV4TQOjD3A"></a>
+
     <?php include __DIR__ . '/floating-contact.php'; ?>
 
     <script src="<?= htmlspecialchars(asset_url('js/page-skeleton.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
