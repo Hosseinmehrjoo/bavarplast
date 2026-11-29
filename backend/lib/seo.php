@@ -595,7 +595,7 @@ function ad_seo_build_llms_txt(): string
         '',
         'Site: ' . $base,
         'Sitemap: ' . ad_seo_absolute_url('sitemap.xml'),
-        'Contact: hosseinmehrjoo1@gmail.com',
+        'Contact: ' . __('email_address'),
         '',
         '## صفحه‌های اصلی',
     ];
@@ -740,7 +740,7 @@ function ad_seo_page_url(string $routePath = '', ?string $lang = null): string
 function ad_seo_schema_organization(): array
 {
     $logoPath = function_exists('ad_logo_url') ? ad_logo_url() : '/img/logo.webp';
-    $phone = function_exists('ad_phone_href') ? preg_replace('/^tel:/', '', ad_phone_href()) : '+989306416150';
+    $phone = function_exists('ad_phone_href') ? preg_replace('/^tel:/', '', ad_phone_href()) : '+989024009837';
 
     return ad_seo_schema_clean([
         '@type' => 'Organization',

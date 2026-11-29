@@ -136,8 +136,10 @@ $canonicalUrl = buildCanonicalUrl(trim($langPrefix, '/'), $currentPath);
             </div>
             <div class="col-lg-3 row-cols-1 text-center mb-2 mb-lg-0">
                 <div class="d-inline-flex align-items-center" style="height: 45px;">
-                    <a class="btn btn-sm btn-outline-light btn-square rounded-circle me-2" href="<?= htmlspecialchars(__('telegram_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="تلگرام"><i class="fab fa-telegram-plane fw-normal text-secondary"></i></a>
-                    <a class="btn btn-sm btn-outline-light btn-square rounded-circle" href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="واتساپ"><i class="fab fa-whatsapp fw-normal text-secondary"></i></a>
+                    <a class="btn btn-sm btn-outline-light btn-square rounded-circle me-2" href="<?= htmlspecialchars(__('telegram_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(__('telegram'), ENT_QUOTES, 'UTF-8') ?>"><i class="fab fa-telegram-plane fw-normal text-secondary"></i></a>
+                    <a class="btn btn-sm btn-outline-light btn-square rounded-circle me-2" href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(__('whatsapp'), ENT_QUOTES, 'UTF-8') ?>"><i class="fab fa-whatsapp fw-normal text-secondary"></i></a>
+                    <a class="btn btn-sm btn-outline-light btn-square rounded-circle me-2" href="<?= htmlspecialchars(__('bale_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(__('bale'), ENT_QUOTES, 'UTF-8') ?>"><img class="social-messenger-icon" src="<?= htmlspecialchars(asset_url('img/bale.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="18" height="18" loading="lazy" decoding="async"></a>
+                    <a class="btn btn-sm btn-outline-light btn-square rounded-circle" href="<?= htmlspecialchars(__('rubika_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(__('rubika'), ENT_QUOTES, 'UTF-8') ?>"><img class="social-messenger-icon" src="<?= htmlspecialchars(asset_url('img/rubika.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="18" height="18" loading="lazy" decoding="async"></a>
                 </div>
             </div>
             <div class="col-lg-4 text-center text-lg-end">

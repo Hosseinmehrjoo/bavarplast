@@ -67,7 +67,7 @@ include __DIR__ . '/../includes/header.php';
                     <div class="d-flex flex-wrap gap-3 align-items-center">
                         <a href="<?= url('contact') ?>" class="btn btn-primary rounded-pill px-4"><?= __('contact_us') ?></a>
                         <a href="<?= url('products') ?>" class="btn btn-outline-primary rounded-pill px-4"><?= __('our_services') ?></a>
-                        <a href="tel:+989306416150" class="text-secondary fw-bold text-nowrap"><?= __('phone_number') ?></a>
+                        <a href="<?= htmlspecialchars(ad_phone_href(), ENT_QUOTES, 'UTF-8') ?>" class="text-secondary fw-bold text-nowrap" dir="ltr"><?= __('phone_number') ?></a>
                     </div>
                 </div>
             </div>

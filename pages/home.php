@@ -464,8 +464,9 @@ include __DIR__ . '/../includes/header.php';
                 <h2 class="text-white display-5 mb-3"><?= __("cta_title") ?></h2>
                 <p class="text-white-50 mb-4"><?= __("cta_subtitle") ?></p>
                 <div class="d-flex flex-wrap justify-content-center gap-3">
-                    <a href="tel:+989306416150" class="btn btn-primary btn-lg border-secondary rounded-pill py-3 px-5"><i class="fas fa-phone-alt me-2"></i><?= __("phone_number") ?></a>
-                    <a href="<?= __("whatsapp_link") ?>" target="_blank" class="btn btn-outline-light btn-lg rounded-pill py-3 px-5"><i class="fab fa-whatsapp me-2"></i>WhatsApp</a>
+                    <a href="<?= htmlspecialchars(ad_phone_href(), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-primary btn-lg border-secondary rounded-pill py-3 px-5"><i class="fas fa-phone-alt me-2"></i><?= __("phone_number") ?></a>
+                    <a href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="btn btn-outline-light btn-lg rounded-pill py-3 px-5"><i class="fab fa-whatsapp me-2"></i><?= __("whatsapp") ?></a>
+                    <a href="<?= htmlspecialchars(__('telegram_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" class="btn btn-outline-light btn-lg rounded-pill py-3 px-5"><i class="fab fa-telegram-plane me-2"></i><?= __("telegram") ?></a>
                     <a href="mailto:<?= htmlspecialchars(__('email_address'), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-light btn-lg rounded-pill py-3 px-5"><i class="fas fa-envelope me-2"></i>ایمیل</a>
                 </div>
             </div>

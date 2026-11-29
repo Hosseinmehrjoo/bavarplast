@@ -64,7 +64,7 @@ include __DIR__ . '/../includes/header.php';
                                     <h5 class="mb-3"><?= __("phone") ?></h5>
                                     <div class="mb-3">
                                         <h6 class="mb-0"><?= __("call_us") ?></h6>
-                                        <a href="tel:+989306416150" class="fs-5 text-primary"><?= __("phone_number") ?></a>
+                                        <a href="<?= htmlspecialchars(ad_phone_href(), ENT_QUOTES, 'UTF-8') ?>" class="fs-5 text-primary" dir="ltr"><?= __("phone_number") ?></a>
                                     </div>
                                 </div>
                             </div>
@@ -83,12 +83,13 @@ include __DIR__ . '/../includes/header.php';
                         </div>
                     </div>
 
-                    <div class="d-flex align-items-center pt-3">
-                        <div class="me-4">
-                            <div class="bg-light d-flex align-items-center justify-content-center" style="width: 90px; height: 90px; border-radius: 10px;"><i class="fab fa-whatsapp fa-3x text-success"></i></div>
-                        </div>
-                        <div class="d-flex">
-                            <a class="btn btn-success border-0 me-2 p-0" href="<?= __("whatsapp_link") ?>" target="_blank"><?= __("whatsapp") ?> <i class="fas fa-chevron-circle-right"></i></a>
+                    <div class="d-flex align-items-center pt-3 flex-wrap gap-3">
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="width: 90px; height: 90px; border-radius: 10px;"><i class="fab fa-whatsapp fa-3x text-success"></i></div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-success border-0" href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><i class="fab fa-whatsapp me-2"></i><?= __("whatsapp") ?></a>
+                            <a class="btn btn-primary border-0" href="<?= htmlspecialchars(__('telegram_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><i class="fab fa-telegram-plane me-2"></i><?= __("telegram") ?></a>
+                            <a class="btn btn-outline-success border-0" href="<?= htmlspecialchars(__('bale_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><img class="social-messenger-icon d-inline-block me-2" src="<?= htmlspecialchars(asset_url('img/bale.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="18" height="18" loading="lazy" decoding="async"><?= __("bale") ?></a>
+                            <a class="btn btn-outline-primary border-0" href="<?= htmlspecialchars(__('rubika_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><img class="social-messenger-icon d-inline-block me-2" src="<?= htmlspecialchars(asset_url('img/rubika.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="18" height="18" loading="lazy" decoding="async"><?= __("rubika") ?></a>
                         </div>
                     </div>
                 </div>
@@ -202,10 +203,11 @@ include __DIR__ . '/../includes/header.php';
                             </div>
                             <div class="office-content d-flex flex-column">
                                 <h4 class="mb-2"><?= __("phone") ?></h4>
-                                <a href="tel:+989306416150" class="text-secondary fs-5 mb-2"><?= __("phone_number") ?></a>
+                                <a href="<?= htmlspecialchars(ad_phone_href(), ENT_QUOTES, 'UTF-8') ?>" class="text-secondary fs-5 mb-2" dir="ltr"><?= __("phone_number") ?></a>
                             </div>
                         </div>
                     </div>
+
                     <div class="col-md-6 col-lg-6 col-xl-3 wow fadeInUp" data-wow-delay="0.7s">
                         <div class="office-item p-4 text-center">
                             <div class="office-img mb-4">

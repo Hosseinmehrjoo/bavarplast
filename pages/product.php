@@ -316,7 +316,7 @@ $priceLabel = $price !== null
                             <a href="<?= htmlspecialchars($contactUrl) ?>" class="btn btn-primary border-secondary rounded-pill py-3 px-5">
                                 <i class="fas fa-envelope me-2"></i><?= __("send_message") ?>
                             </a>
-                            <a href="tel:+989306416150" class="btn btn-outline-primary rounded-pill py-3 px-4">
+                            <a href="<?= htmlspecialchars(ad_phone_href(), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-primary rounded-pill py-3 px-4">
                                 <i class="fas fa-phone-alt me-2"></i><?= __("phone_number") ?>
                             </a>
                             <a href="<?= htmlspecialchars($whatsapp) ?>" class="btn btn-outline-success rounded-pill py-3 px-4" target="_blank" rel="noopener noreferrer">

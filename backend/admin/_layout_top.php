@@ -10,6 +10,7 @@ $userRole = $user['role'] ?? '';
 
 $allMenuItems = [
     ['href' => 'index.php', 'label' => 'پیشخوان', 'icon' => '◈', 'match' => ['index.php'], 'cap' => 'dashboard'],
+    ['href' => 'statistics.php', 'label' => 'آمار بازدید', 'icon' => '▤', 'match' => ['statistics.php'], 'cap' => 'dashboard', 'roles' => ['admin']],
     ['href' => 'media.php', 'label' => 'رسانه', 'icon' => '⧉', 'match' => ['media.php'], 'cap' => 'media'],
     ['href' => 'team.php', 'label' => 'تیم', 'icon' => '◎', 'match' => ['team.php'], 'cap' => 'team', 'roles' => ['admin']],
     ['href' => 'portfolio.php', 'label' => 'نمونه‌کارها', 'icon' => '▣', 'match' => ['portfolio.php'], 'cap' => 'portfolio', 'roles' => ['admin']],

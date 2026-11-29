@@ -5,6 +5,7 @@ require_once __DIR__ . '/_init.php';
 require_once dirname(__DIR__) . '/lib/cookies.php';
 require_once dirname(__DIR__) . '/lib/media.php';
 require_once dirname(__DIR__) . '/lib/comments.php';
+require_once dirname(__DIR__) . '/lib/stats.php';
 ad_require_capability('dashboard');
 
 $db = ad_db();
@@ -31,6 +32,12 @@ $recentMessages = $db->query(
      LIMIT 5'
 )->fetchAll();
 
+$statsToday = ad_stats_totals(ad_stats_today(), ad_stats_today());
+$statsRange = ad_stats_range('7');
+$statsWeek = ad_stats_totals($statsRange['from'], $statsRange['to']);
+$statsOnline = ad_stats_online_count();
+$statsTopPages = ad_stats_top_pages($statsRange['from'], $statsRange['to'], 3);
+
 $pageTitle = 'پیشخوان';
 require __DIR__ . '/_layout_top.php';
 ?>
@@ -47,6 +54,43 @@ require __DIR__ . '/_layout_top.php';
 </div>
 
 <div class="dashboard-widgets">
+  <div class="postbox">
+    <div class="postbox-header"><h2>آمار بازدید</h2></div>
+    <div class="inside">
+      <ul class="at-a-glance-list">
+        <li>
+          <a href="statistics.php?range=today">
+            <span class="count"><?= number_format($statsToday['visitors']) ?></span>
+            <span>بازدیدکننده امروز · <?= number_format($statsToday['views']) ?> نمایش صفحه</span>
+          </a>
+        </li>
+        <li>
+          <a href="statistics.php?range=7">
+            <span class="count"><?= number_format($statsWeek['visitors']) ?></span>
+            <span>بازدیدکننده ۷ روز گذشته · <?= number_format($statsWeek['views']) ?> نمایش صفحه</span>
+          </a>
+        </li>
+        <li>
+          <a href="statistics.php">
+            <span class="count"><?= number_format($statsOnline) ?></span>
+            <span>هم‌اکنون آنلاین</span>
+          </a>
+        </li>
+      </ul>
+      <?php if ($statsTopPages !== []): ?>
+        <p style="margin:10px 0 4px;font-size:12px;color:#646970">پربازدیدترین صفحه‌های هفته:</p>
+        <ul style="margin:0;padding-inline-start:18px;font-size:13px">
+          <?php foreach ($statsTopPages as $topPage): ?>
+            <li><?= ad_e(ad_stats_page_label($topPage['uri'])) ?> — <?= number_format($topPage['count']) ?></li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+      <div class="actions" style="margin-top:10px">
+        <a class="btn btn-secondary" href="statistics.php">گزارش کامل آمار</a>
+      </div>
+    </div>
+  </div>
+
   <div class="postbox">
     <div class="postbox-header"><h2>در یک نگاه</h2></div>
     <div class="inside">

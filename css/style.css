@@ -219,6 +219,18 @@ html.motion-off .wow,
 
 .fab-contact__item--phone { background: linear-gradient(135deg, #012246, var(--bavarplast-primary-light)); }
 .fab-contact__item--email { background: linear-gradient(135deg, #FE6601, var(--bavarplast-secondary-light)); }
+.fab-contact__item--rubika,
+.fab-contact__item--bale {
+    background: #fff;
+}
+
+.fab-contact__item--rubika img,
+.fab-contact__item--bale img {
+    display: block;
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
 .fab-contact__item--whatsapp { background: linear-gradient(135deg, #128c7e, #25d366); }
 .fab-contact__item--telegram { background: linear-gradient(135deg, #0088cc, #229ed9); }
 
@@ -382,6 +394,13 @@ html.motion-off .wow,
 .btn-square {
     width: 32px;
     height: 32px;
+}
+
+.social-messenger-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
 }
 
 .btn-sm-square {

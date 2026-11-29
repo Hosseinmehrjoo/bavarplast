@@ -37,9 +37,11 @@ $loadSiteVideos = $loadSiteVideos ?? ($loadSiteVideos ?? false);
             <div class="row g-5">
                 <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
                     <p class="text-white mb-4"><?= __("footer_desc") ?></p>
-                    <div class="d-flex">
-                        <a class="btn btn-square btn-outline-light rounded-circle me-2" href="<?= htmlspecialchars(__('telegram_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="تلگرام"><i class="fab fa-telegram-plane fw-normal"></i></a>
-                        <a class="btn btn-square btn-outline-light rounded-circle" href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="واتساپ"><i class="fab fa-whatsapp fw-normal"></i></a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-square btn-outline-light rounded-circle" href="<?= htmlspecialchars(__('telegram_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(__('telegram'), ENT_QUOTES, 'UTF-8') ?>"><i class="fab fa-telegram-plane fw-normal"></i></a>
+                        <a class="btn btn-square btn-outline-light rounded-circle" href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(__('whatsapp'), ENT_QUOTES, 'UTF-8') ?>"><i class="fab fa-whatsapp fw-normal"></i></a>
+                        <a class="btn btn-square btn-outline-light rounded-circle" href="<?= htmlspecialchars(__('bale_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(__('bale'), ENT_QUOTES, 'UTF-8') ?>"><img class="social-messenger-icon" src="<?= htmlspecialchars(asset_url('img/bale.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="18" height="18" loading="lazy" decoding="async"></a>
+                        <a class="btn btn-square btn-outline-light rounded-circle" href="<?= htmlspecialchars(__('rubika_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= htmlspecialchars(__('rubika'), ENT_QUOTES, 'UTF-8') ?>"><img class="social-messenger-icon" src="<?= htmlspecialchars(asset_url('img/rubika.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="18" height="18" loading="lazy" decoding="async"></a>
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="0.3s">
@@ -57,8 +59,10 @@ $loadSiteVideos = $loadSiteVideos ?? ($loadSiteVideos ?? false);
                     <p class="text-white mb-3"><i class="fas fa-map-marker-alt me-2"></i><?= __("address") ?></p>
                     <p class="text-white mb-3"><i class="fas fa-phone-alt me-2"></i><a href="<?= htmlspecialchars(ad_phone_href(), ENT_QUOTES, 'UTF-8') ?>" class="text-white"><?= __("phone_number") ?></a></p>
                     <p class="text-white mb-3"><i class="fas fa-envelope me-2"></i><a href="mailto:<?= htmlspecialchars(__('email_address'), ENT_QUOTES, 'UTF-8') ?>" class="text-white"><?= htmlspecialchars(__('email_address'), ENT_QUOTES, 'UTF-8') ?></a></p>
-                    <p class="text-white mb-3"><i class="fab fa-whatsapp me-2"></i><a href="<?= __("whatsapp_link") ?>" class="text-white" target="_blank">واتساپ</a></p>
-                    <p class="text-white mb-0"><i class="fab fa-telegram-plane me-2"></i><a href="<?= __("telegram_link") ?>" class="text-white" target="_blank">تلگرام</a></p>
+                    <p class="text-white mb-3"><i class="fab fa-whatsapp me-2"></i><a href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-white" target="_blank" rel="noopener"><?= __("whatsapp") ?></a></p>
+                    <p class="text-white mb-3"><i class="fab fa-telegram-plane me-2"></i><a href="<?= htmlspecialchars(__('telegram_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-white" target="_blank" rel="noopener"><?= __("telegram") ?></a></p>
+                    <p class="text-white mb-3"><img class="social-messenger-icon d-inline-block me-2" src="<?= htmlspecialchars(asset_url('img/bale.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="16" height="16" loading="lazy" decoding="async"><a href="<?= htmlspecialchars(__('bale_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-white" target="_blank" rel="noopener"><?= __("bale") ?></a></p>
+                    <p class="text-white mb-0"><img class="social-messenger-icon d-inline-block me-2" src="<?= htmlspecialchars(asset_url('img/rubika.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="16" height="16" loading="lazy" decoding="async"><a href="<?= htmlspecialchars(__('rubika_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-white" target="_blank" rel="noopener"><?= __("rubika") ?></a></p>
                 </div>
             </div>
         </div>

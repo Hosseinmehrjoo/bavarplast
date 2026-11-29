@@ -136,5 +136,19 @@ $translations = $translations;
 
 ad_send_html_cache_headers();
 
+// Record the page view (skipped for 404 pages, bots, editors and DNT requests)
+if ($pageFile !== '404.html') {
+    require_once __DIR__ . '/backend/lib/stats.php';
+    $statsType = 'page';
+    if (str_starts_with($cleanPath, 'product/')) {
+        $statsType = 'product';
+    } elseif (str_starts_with($cleanPath, 'blog-single/')) {
+        $statsType = 'post';
+    } elseif (str_starts_with($cleanPath, 'blog/')) {
+        $statsType = 'category';
+    }
+    ad_stats_track($cleanPath, $statsType);
+}
+
 // Include the page
 include __DIR__ . '/' . $pageFile;
