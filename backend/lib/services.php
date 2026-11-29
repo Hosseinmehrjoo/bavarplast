@@ -45,6 +45,7 @@ function ad_services_ensure_schema(): void
           `availability` ENUM('InStock','OutOfStock','PreOrder') NOT NULL DEFAULT 'InStock',
           `sku` VARCHAR(80) NOT NULL DEFAULT '',
           `brand_name` VARCHAR(120) NOT NULL DEFAULT 'Bavarplast',
+          `price` DECIMAL(15,2) NULL DEFAULT NULL,
           `rating_value` DECIMAL(2,1) NULL DEFAULT NULL,
           `review_count` INT UNSIGNED NOT NULL DEFAULT 0,
           `review_author` VARCHAR(120) NOT NULL DEFAULT '',
@@ -60,24 +61,7 @@ function ad_services_ensure_schema(): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
 
-    // Create service_pricing_tiers table
-    $db->exec(
-        "CREATE TABLE IF NOT EXISTS `service_pricing_tiers` (
-          `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-          `service_id` INT UNSIGNED NOT NULL,
-          `min_weight` DECIMAL(10,2) NOT NULL,
-          `max_weight` DECIMAL(10,2) NULL DEFAULT NULL,
-          `price_per_kg` DECIMAL(15,2) NULL DEFAULT NULL,
-          `sort_order` INT NOT NULL DEFAULT 0,
-          `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          `updated_at` DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
-          PRIMARY KEY (`id`),
-          KEY `idx_spt_service_sort` (`service_id`, `sort_order`),
-          CONSTRAINT `fk_spt_service` FOREIGN KEY (`service_id`) REFERENCES `services` (`id`) ON DELETE CASCADE
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
-    );
-
-    // Migration: Remove old pricing columns from services if they exist
+    // Migration: pricing is a single value per product now; old per-weight columns are removed
     $cols = $db->query('SHOW COLUMNS FROM services')->fetchAll(PDO::FETCH_COLUMN);
     $oldCols = ['min_weight', 'max_weight', 'price_per_kg'];
     foreach ($oldCols as $col) {
@@ -95,6 +79,7 @@ function ad_services_ensure_schema(): void
         'availability' => "ENUM('InStock','OutOfStock','PreOrder') NOT NULL DEFAULT 'InStock'",
         'sku' => "VARCHAR(80) NOT NULL DEFAULT ''",
         'brand_name' => "VARCHAR(120) NOT NULL DEFAULT 'Bavarplast'",
+        'price' => "DECIMAL(15,2) NULL DEFAULT NULL",
         'rating_value' => "DECIMAL(2,1) NULL DEFAULT NULL",
         'review_count' => "INT UNSIGNED NOT NULL DEFAULT 0",
         'review_author' => "VARCHAR(120) NOT NULL DEFAULT ''",
@@ -105,6 +90,18 @@ function ad_services_ensure_schema(): void
         if (!in_array($col, $cols, true)) {
             $db->exec("ALTER TABLE services ADD COLUMN `$col` $def");
         }
+    }
+
+    // Migration: fold the old weight tiers into the single product price, then drop them
+    $tables = $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+    if (in_array('service_pricing_tiers', $tables, true)) {
+        $db->exec(
+            'UPDATE services s
+             SET s.price = (SELECT MIN(t.price_per_kg) FROM service_pricing_tiers t
+                            WHERE t.service_id = s.id AND t.price_per_kg IS NOT NULL)
+             WHERE s.price IS NULL'
+        );
+        $db->exec('DROP TABLE IF EXISTS `service_pricing_tiers`');
     }
 
     // Add multilingual columns if they don't exist
@@ -135,19 +132,6 @@ function ad_services_ensure_schema(): void
 }
 
 /**
- * @return list<array<string, mixed>>
- */
-function ad_service_get_pricing_tiers(int $serviceId): array
-{
-    ad_services_ensure_schema();
-    $stmt = ad_db()->prepare(
-        'SELECT * FROM service_pricing_tiers WHERE service_id = ? ORDER BY sort_order ASC, min_weight ASC'
-    );
-    $stmt->execute([$serviceId]);
-    return $stmt->fetchAll() ?: [];
-}
-
-/**
  * @return array<string, mixed>|null
  */
 function ad_service_find_by_slug(string $slug): ?array
@@ -167,7 +151,6 @@ function ad_service_find_by_slug(string $slug): ?array
     $row = $stmt->fetch();
     if ($row) {
         $row = ad_service_normalize_public_row($row);
-        $row['pricing_tiers'] = ad_service_get_pricing_tiers((int) $row['id']);
     }
     return $row ?: null;
 }

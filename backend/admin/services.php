@@ -19,7 +19,6 @@ if ($editId > 0) {
     $edit = $stmt->fetch() ?: null;
 }
 $editCoverAlt = $edit && !empty($edit['cover']) ? ad_media_alt((string) $edit['cover']) : '';
-$editTiers = $edit ? ad_service_get_pricing_tiers((int) $edit['id']) : [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!ad_csrf_check($_POST['csrf'] ?? null)) {
@@ -59,6 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $availability = trim((string) ($_POST['availability'] ?? 'InStock'));
         $sku = trim((string) ($_POST['sku'] ?? ''));
         $brandName = trim((string) ($_POST['brand_name'] ?? 'Bavarplast'));
+        $priceRaw = trim((string) ($_POST['price'] ?? ''));
+        $price = $priceRaw !== '' ? max(0, (float) $priceRaw) : null;
         $ratingRaw = trim((string) ($_POST['rating_value'] ?? ''));
         $ratingValue = $ratingRaw !== '' ? max(0, min(5, (float) $ratingRaw)) : null;
         $reviewCount = max(0, (int) ($_POST['review_count'] ?? 0));
@@ -73,29 +74,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($title === '') {
             throw new RuntimeException('عنوان الزامی است.');
-        }
-
-        // Collect pricing tiers
-        $tiers = [];
-        $tierMins = $_POST['tier_min'] ?? [];
-        $tierMaxes = $_POST['tier_max'] ?? [];
-        $tierPrices = $_POST['tier_price'] ?? [];
-        $tierUnlimited = $_POST['tier_unlimited'] ?? [];
-        if (is_array($tierMins)) {
-            foreach ($tierMins as $i => $minRaw) {
-                $minRaw = trim((string) $minRaw);
-                if ($minRaw === '') {
-                    continue;
-                }
-                $maxRaw = trim((string) ($tierMaxes[$i] ?? ''));
-                $priceRaw = trim((string) ($tierPrices[$i] ?? ''));
-                $isUnlimited = !empty($tierUnlimited[$i]);
-                $tiers[] = [
-                    'min' => (float) $minRaw,
-                    'max' => $isUnlimited ? null : ($maxRaw !== '' ? (float) $maxRaw : null),
-                    'price' => $priceRaw !== '' ? (float) $priceRaw : null,
-                ];
-            }
         }
 
         @set_time_limit(180);
@@ -118,11 +96,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($id > 0) {
             $stmt = $db->prepare(
-                'UPDATE services SET title=?, slug=?, summary=?, content=?, meta_title=?, meta_description=?, meta_keywords=?, currency=?, availability=?, sku=?, brand_name=?, rating_value=?, review_count=?, review_author=?, review_body=?, review_date=?, cover=?, sort_order=?, is_active=? WHERE id=?'
+                'UPDATE services SET title=?, slug=?, summary=?, content=?, meta_title=?, meta_description=?, meta_keywords=?, currency=?, availability=?, sku=?, brand_name=?, price=?, rating_value=?, review_count=?, review_author=?, review_body=?, review_date=?, cover=?, sort_order=?, is_active=? WHERE id=?'
             );
             $stmt->execute([
                 $title, $slug, $summary, $content, $metaTitle, $metaDescription, $metaKeywords,
-                $currency, $availability, $sku, $brandName,
+                $currency, $availability, $sku, $brandName, $price,
                 $ratingValue, $reviewCount, $reviewAuthor, $reviewBody, $reviewDate,
                 $cover, $sort, $active, $id,
             ]);
@@ -130,26 +108,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg = 'محصول به‌روزرسانی شد.';
         } else {
             $stmt = $db->prepare(
-                'INSERT INTO services (title, slug, summary, content, meta_title, meta_description, meta_keywords, currency, availability, sku, brand_name, rating_value, review_count, review_author, review_body, review_date, cover, sort_order, is_active)
-                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                'INSERT INTO services (title, slug, summary, content, meta_title, meta_description, meta_keywords, currency, availability, sku, brand_name, price, rating_value, review_count, review_author, review_body, review_date, cover, sort_order, is_active)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
             );
             $stmt->execute([
                 $title, $slug, $summary, $content, $metaTitle, $metaDescription, $metaKeywords,
-                $currency, $availability, $sku, $brandName,
+                $currency, $availability, $sku, $brandName, $price,
                 $ratingValue, $reviewCount, $reviewAuthor, $reviewBody, $reviewDate,
                 $cover, $sort, $active,
             ]);
             $serviceId = (int) $db->lastInsertId();
             $msg = 'محصول افزوده شد.';
-        }
-
-        // Replace pricing tiers
-        $db->prepare('DELETE FROM service_pricing_tiers WHERE service_id = ?')->execute([$serviceId]);
-        $ins = $db->prepare(
-            'INSERT INTO service_pricing_tiers (service_id, min_weight, max_weight, price_per_kg, sort_order) VALUES (?,?,?,?,?)'
-        );
-        foreach ($tiers as $order => $tier) {
-            $ins->execute([$serviceId, $tier['min'], $tier['max'], $tier['price'], $order]);
         }
 
         ad_flash_set('ok', $msg);
@@ -215,57 +184,12 @@ require __DIR__ . '/_layout_top.php';
     </div>
 
     <div class="form-section">
-      <h3 class="form-section__title">بازه‌های قیمتی (وزن — قیمت به ازای هر کیلوگرم)</h3>
-      <p class="muted" style="margin-top:-4px">برای هر بازه، حداقل وزن، حداکثر وزن و قیمت هر کیلوگرم را وارد کنید. اگر قیمت هر کیلو را خالی بگذارید، در سایت «تماس بگیرید» نمایش داده می‌شود. برای بازه آخر، گزینه «به بالا» را فعال کنید.</p>
-      <div id="tierRows" class="tier-rows">
-        <?php
-        $tierList = $editTiers;
-        if ($tierList === []) {
-            // Default four empty rows
-            $tierList = [
-                ['min_weight' => '', 'max_weight' => '', 'price_per_kg' => ''],
-                ['min_weight' => '', 'max_weight' => '', 'price_per_kg' => ''],
-                ['min_weight' => '', 'max_weight' => '', 'price_per_kg' => ''],
-                ['min_weight' => '', 'max_weight' => '', 'price_per_kg' => ''],
-            ];
-        }
-        foreach ($tierList as $i => $tier):
-            $isUnlimited = $tier['max_weight'] === null && trim((string) ($tier['min_weight'] ?? '')) !== '';
-        ?>
-        <div class="tier-row" data-tier-row>
-          <div class="tier-row__fields">
-            <div class="field">
-              <label>حداقل وزن (کیلوگرم)</label>
-              <input type="number" name="tier_min[<?= $i ?>]" step="0.01" min="0" value="<?= ad_e($tier['min_weight'] ?? '') ?>" placeholder="مثال: 1000" />
-            </div>
-            <div class="field">
-              <label>حداکثر وزن (کیلوگرم)</label>
-              <input type="number" name="tier_max[<?= $i ?>]" step="0.01" min="0" value="<?= ad_e($tier['max_weight'] ?? '') ?>" placeholder="مثال: 5000" />
-              <label class="tier-unlimited">
-                <input type="checkbox" name="tier_unlimited[<?= $i ?>]" value="1" data-tier-unlimited <?= $isUnlimited ? 'checked' : '' ?> />
-                به بالا (بدون سقف)
-              </label>
-            </div>
-            <div class="field">
-              <label>قیمت هر کیلوگرم (تومان)</label>
-              <input type="number" name="tier_price[<?= $i ?>]" step="0.01" min="0" value="<?= ad_e($tier['price_per_kg'] ?? '') ?>" placeholder="مثال: 270000 — خالی = تماس بگیرید" />
-            </div>
-            <div class="field tier-row__remove">
-              <label>&nbsp;</label>
-              <button type="button" class="btn btn-secondary" data-tier-remove>حذف ردیف</button>
-            </div>
-          </div>
-        </div>
-        <?php endforeach; ?>
-      </div>
-      <div class="actions" style="margin-top:12px">
-        <button type="button" class="btn btn-secondary" id="tierAddBtn">+ افزودن ردیف</button>
-      </div>
-    </div>
-
-    <div class="form-section">
       <h3 class="form-section__title">اطلاعات محصول (برای اسکیمای گوگل)</h3>
       <div class="form-grid">
+        <div class="field">
+          <label>قیمت (تومان) — خالی = تماس بگیرید</label>
+          <input type="number" name="price" step="0.01" min="0" value="<?= ad_e($edit['price'] ?? '') ?>" placeholder="مثال: 270000" />
+        </div>
         <div class="field">
           <label>واحد پول</label>
           <select name="currency">
@@ -355,44 +279,9 @@ require __DIR__ . '/_layout_top.php';
   </form>
 </div>
 
-<style>
-.tier-row { margin-bottom: 12px; padding: 12px; border: 1px solid #e3e6ea; border-radius: 10px; background: #fafbfc; }
-.tier-row__fields { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: start; }
-.tier-row__fields .field { margin: 0; }
-.tier-unlimited { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: normal; }
-.tier-row__remove .btn { white-space: nowrap; }
-@media (max-width: 900px) { .tier-row__fields { grid-template-columns: 1fr; } }
-</style>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  var rows = document.getElementById('tierRows');
-  var addBtn = document.getElementById('tierAddBtn');
-  var nextIndex = rows.querySelectorAll('[data-tier-row]').length;
-
-  function bindRow(row) {
-    var unlimited = row.querySelector('[data-tier-unlimited]');
-    var maxInput = row.querySelector('input[name^="tier_max"]');
-    if (unlimited && maxInput) {
-      var sync = function () {
-        maxInput.disabled = unlimited.checked;
-        if (unlimited.checked) { maxInput.value = ''; }
-      };
-      unlimited.addEventListener('change', sync);
-      sync();
-    }
-    var removeBtn = row.querySelector('[data-tier-remove]');
-    if (removeBtn) {
-      removeBtn.addEventListener('click', function () {
-        if (rows.querySelectorAll('[data-tier-row]').length > 1) {
-          row.remove();
-        }
-      });
-    }
-  }
-
-  rows.querySelectorAll('[data-tier-row]').forEach(bindRow);
-
-  var form = rows.closest('form');
+  var form = document.querySelector('form[enctype="multipart/form-data"]');
   if (form) {
     form.addEventListener('submit', function () {
       if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances['service-content']) {
@@ -400,22 +289,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   }
-
-  addBtn.addEventListener('click', function () {
-    var template = rows.querySelector('[data-tier-row]');
-    var clone = template.cloneNode(true);
-    clone.querySelectorAll('input').forEach(function (input) {
-      input.value = '';
-      if (input.type === 'checkbox') { input.checked = false; }
-      var name = input.getAttribute('name');
-      if (name) {
-        input.setAttribute('name', name.replace(/\[\d+\]/, '[' + nextIndex + ']'));
-      }
-    });
-    nextIndex++;
-    rows.appendChild(clone);
-    bindRow(clone);
-  });
 });
 </script>
 
