@@ -26,13 +26,13 @@ $sectionExtraClass = $videoPlacement === 'home_products' ? ' bavarplast-videos-s
          hidden
          aria-hidden="true">
     <?php
-    $videoFloaterA = asset_url('img/service-1.jpg');
-    $videoFloaterB = asset_url('img/service-2.jpg');
+    $videoFloaterA = 'https://www.bavarplast.ir/assets/images/uploads/services/638b05afaf0a7fa4.webp';
+    $videoFloaterB = 'https://www.bavarplast.ir/assets/images/uploads/services/85cd1dd7ec1bc0f6.webp';
     $videoFloaters = [
         ['src' => $videoFloaterA, 'x' => '-560px', 'y' => '16%', 's' => '168px', 'r' => '-10deg', 'd' => '0.05s', 'in' => '210px', 'far' => false],
         ['src' => $videoFloaterB, 'x' => '-430px', 'y' => '58%', 's' => '112px', 'r' => '7deg', 'd' => '0.22s', 'in' => '160px', 'far' => false],
         ['src' => $videoFloaterA, 'x' => '-690px', 'y' => '46%', 's' => '86px', 'r' => '-4deg', 'd' => '0.38s', 'in' => '240px', 'far' => true],
-        ['src' => $videoFloaterB, 'x' => '400px', 'y' => '14%', 's' => '132px', 'r' => '8deg', 'd' => '0.12s', 'in' => '-180px', 'far' => false],
+        ['src' => $videoFloaterA, 'x' => '400px', 'y' => '14%', 's' => '132px', 'r' => '8deg', 'd' => '0.12s', 'in' => '-180px', 'far' => false],
         ['src' => $videoFloaterA, 'x' => '470px', 'y' => '54%', 's' => '188px', 'r' => '-6deg', 'd' => '0.28s', 'in' => '-220px', 'far' => false],
         ['src' => $videoFloaterB, 'x' => '680px', 'y' => '36%', 's' => '78px', 'r' => '12deg', 'd' => '0.46s', 'in' => '-250px', 'far' => true],
     ];
