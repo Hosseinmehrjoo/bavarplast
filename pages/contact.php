@@ -48,15 +48,7 @@ include __DIR__ . '/../includes/header.php';
                     <h1 class="display-5 mb-4"><?= __("lets_talk") ?? "Let's Talk About Your Order" ?></h1>
                     <p class="mb-5"><?= __("contact_subtitle") ?? 'Call, email, or message on WhatsApp and we can discuss color, quantity, packaging and delivery options.' ?></p>
 
-                    <div class="d-flex border-bottom mb-4 pb-4">
-                        <i class="fas fa-map-marked-alt fa-4x text-primary bg-light p-3 rounded"></i>
-                        <div class="ps-3">
-                            <h5><?= __("location") ?></h5>
-                            <p><?= __("address") ?></p>
-                        </div>
-                    </div>
-
-                    <div class="row g-3">
+                    <div class="row g-3 mt-2">
                         <div class="col-xl-6">
                             <div class="d-flex">
                                 <i class="fas fa-phone-alt fa-3x text-primary"></i>
@@ -96,7 +88,7 @@ include __DIR__ . '/../includes/header.php';
 
                 <div class="col-lg-6 wow fadeInRight" data-wow-delay="0.3">
                     <div class="sub-style">
-                        <h5 class="sub-title text-primary pe-3"><?= __("send_message") ?></h5>
+                        <h5 class="sub-title text-primary pe-3"><?= __("contact_form_kicker") ?></h5>
                     </div>
                     <h2 class="display-5 mb-4"><?= __("get_quote_question") ?? 'Get a Quote or Ask a Question' ?></h2>
                     <p class="mb-3"><?= __("contact_form_desc") ?? 'Fill out the form below and we will get back to you shortly.' ?></p>
@@ -176,23 +168,22 @@ include __DIR__ . '/../includes/header.php';
                     <div class="col-md-6 col-lg-6 col-xl-3 wow fadeInUp" data-wow-delay="0.1s">
                         <div class="office-item p-4 text-center">
                             <div class="office-img mb-4">
-                                <i class="fas fa-building fa-4x text-primary"></i>
+                                <img class="social-messenger-icon mx-auto" src="<?= htmlspecialchars(asset_url('img/bale.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars(__('bale'), ENT_QUOTES, 'UTF-8') ?>" width="64" height="64" style="width: 64px; height: 64px;" loading="lazy" decoding="async">
                             </div>
                             <div class="office-content d-flex flex-column">
-                                <h4 class="mb-2"><?= __("company") ?></h4>
-                                <p class="mb-2"><?= __("company_name") ?></p>
-                                <p class="mb-0"><?= __("company_name_am") ?></p>
+                                <h4 class="mb-2"><?= __("bale") ?></h4>
+                                <a href="<?= htmlspecialchars(__('bale_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-secondary fs-5 mb-2" target="_blank" rel="noopener"><?= __("send_message") ?></a>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-6 col-xl-3 wow fadeInUp" data-wow-delay="0.3s">
                         <div class="office-item p-4 text-center">
                             <div class="office-img mb-4">
-                                <i class="fas fa-map-marker-alt fa-4x text-primary"></i>
+                                <img class="social-messenger-icon mx-auto" src="<?= htmlspecialchars(asset_url('img/rubika.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars(__('rubika'), ENT_QUOTES, 'UTF-8') ?>" width="64" height="64" style="width: 64px; height: 64px;" loading="lazy" decoding="async">
                             </div>
                             <div class="office-content d-flex flex-column">
-                                <h4 class="mb-2"><?= __("address") ?></h4>
-                                <p class="mb-0"><?= __("address") ?></p>
+                                <h4 class="mb-2"><?= __("rubika") ?></h4>
+                                <a href="<?= htmlspecialchars(__('rubika_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-secondary fs-5 mb-2" target="_blank" rel="noopener"><?= __("send_message") ?></a>
                             </div>
                         </div>
                     </div>
@@ -218,13 +209,6 @@ include __DIR__ . '/../includes/header.php';
                                 <a href="mailto:<?= htmlspecialchars(__('email_address'), ENT_QUOTES, 'UTF-8') ?>" class="text-muted fs-5 mb-2"><?= __("email_address") ?></a>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="col-12 pt-5 wow zoomIn" data-wow-delay="0.1s">
-                    <div class="rounded h-100">
-                        <iframe class="rounded w-100"
-                        style="height: 400px;" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12345.6789!2d43.8!3d40.8!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDDCsDQ4JzAwLjAiTiA0M8KwNDgnMDAuMCJF!5e0!3m2!1sen!2s!4v1234567890!5m2!1sen!2s"
-                        loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                     </div>
                 </div>
             </div>
