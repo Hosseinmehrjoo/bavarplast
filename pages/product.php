@@ -276,6 +276,7 @@ $priceLabel = $price !== null
                                         <div>
                                             <div class="text-muted small mb-1">قیمت محصول</div>
                                             <div class="fw-bold fs-4 text-primary"><?= htmlspecialchars($priceLabel) ?></div>
+                                            <div class="text-muted small mt-1">به ازای هر کیلوگرم</div>
                                         </div>
                                         <div>
                                             <?php if ($availability === 'InStock'): ?>
