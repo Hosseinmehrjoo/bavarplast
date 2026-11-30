@@ -75,15 +75,7 @@ include __DIR__ . '/../includes/header.php';
                         </div>
                     </div>
 
-                    <div class="d-flex align-items-center pt-3 flex-wrap gap-3">
-                        <div class="bg-light d-flex align-items-center justify-content-center" style="width: 90px; height: 90px; border-radius: 10px;"><i class="fab fa-whatsapp fa-3x text-success"></i></div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a class="btn btn-success border-0" href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><i class="fab fa-whatsapp me-2"></i><?= __("whatsapp") ?></a>
-                            <a class="btn btn-primary border-0" href="<?= htmlspecialchars(__('telegram_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><i class="fab fa-telegram-plane me-2"></i><?= __("telegram") ?></a>
-                            <a class="btn btn-outline-success border-0" href="<?= htmlspecialchars(__('bale_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><img class="social-messenger-icon d-inline-block me-2" src="<?= htmlspecialchars(asset_url('img/bale.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="18" height="18" loading="lazy" decoding="async"><?= __("bale") ?></a>
-                            <a class="btn btn-outline-primary border-0" href="<?= htmlspecialchars(__('rubika_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><img class="social-messenger-icon d-inline-block me-2" src="<?= htmlspecialchars(asset_url('img/rubika.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="18" height="18" loading="lazy" decoding="async"><?= __("rubika") ?></a>
-                        </div>
-                    </div>
+
                 </div>
 
                 <div class="col-lg-6 wow fadeInRight" data-wow-delay="0.3">
@@ -168,28 +160,6 @@ include __DIR__ . '/../includes/header.php';
                     <div class="col-md-6 col-lg-6 col-xl-3 wow fadeInUp" data-wow-delay="0.1s">
                         <div class="office-item p-4 text-center">
                             <div class="office-img mb-4">
-                                <img class="social-messenger-icon mx-auto" src="<?= htmlspecialchars(asset_url('img/bale.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars(__('bale'), ENT_QUOTES, 'UTF-8') ?>" width="64" height="64" style="width: 64px; height: 64px;" loading="lazy" decoding="async">
-                            </div>
-                            <div class="office-content d-flex flex-column">
-                                <h4 class="mb-2"><?= __("bale") ?></h4>
-                                <a href="<?= htmlspecialchars(__('bale_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-secondary fs-5 mb-2" target="_blank" rel="noopener"><?= __("send_message") ?></a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-6 col-xl-3 wow fadeInUp" data-wow-delay="0.3s">
-                        <div class="office-item p-4 text-center">
-                            <div class="office-img mb-4">
-                                <img class="social-messenger-icon mx-auto" src="<?= htmlspecialchars(asset_url('img/rubika.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars(__('rubika'), ENT_QUOTES, 'UTF-8') ?>" width="64" height="64" style="width: 64px; height: 64px;" loading="lazy" decoding="async">
-                            </div>
-                            <div class="office-content d-flex flex-column">
-                                <h4 class="mb-2"><?= __("rubika") ?></h4>
-                                <a href="<?= htmlspecialchars(__('rubika_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-secondary fs-5 mb-2" target="_blank" rel="noopener"><?= __("send_message") ?></a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-6 col-xl-3 wow fadeInUp" data-wow-delay="0.5s">
-                        <div class="office-item p-4 text-center">
-                            <div class="office-img mb-4">
                                 <i class="fas fa-phone fa-4x text-primary"></i>
                             </div>
                             <div class="office-content d-flex flex-column">
@@ -199,7 +169,7 @@ include __DIR__ . '/../includes/header.php';
                         </div>
                     </div>
 
-                    <div class="col-md-6 col-lg-6 col-xl-3 wow fadeInUp" data-wow-delay="0.7s">
+                    <div class="col-md-6 col-lg-6 col-xl-3 wow fadeInUp" data-wow-delay="0.3s">
                         <div class="office-item p-4 text-center">
                             <div class="office-img mb-4">
                                 <i class="fas fa-envelope fa-4x text-primary"></i>
