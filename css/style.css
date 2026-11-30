@@ -1644,7 +1644,7 @@ html.motion-off .wow,
 
 /*** Footer Start ***/
 .footer {
-    background: var(--bs-primary);
+    background: color-mix(in srgb, var(--bs-primary) 60%, white);
 }
 .footer .footer-item a {
     line-height: 30px;

@@ -63,6 +63,12 @@ $loadSiteVideos = $loadSiteVideos ?? ($loadSiteVideos ?? false);
                     <p class="text-white mb-3"><i class="fab fa-telegram-plane me-2"></i><a href="<?= htmlspecialchars(__('telegram_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-white" target="_blank" rel="noopener"><?= __("telegram") ?></a></p>
                     <p class="text-white mb-3"><img class="social-messenger-icon d-inline-block me-2" src="<?= htmlspecialchars(asset_url('img/bale.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="16" height="16" loading="lazy" decoding="async"><a href="<?= htmlspecialchars(__('bale_link'), ENT_QUOTES, 'UTF-8') ?>" class="text-white" target="_blank" rel="noopener"><?= __("bale") ?></a></p>
                     <p class="text-white mb-0"><img class="social-messenger-icon d-inline-block me-2" src="<?= htmlspecialchars(asset_url('img/rubika.webp'), ENT_QUOTES, 'UTF-8') ?>" alt="" width="16" height="16" loading="lazy" decoding="async"><a href="https://rubika.ir/Bavarsupport/" class="text-white" target="_blank" rel="noopener">Rubica</a></p>
+
+                    <!-- Enamad Trust Seal -->
+                    <div class="text-center text-md-start mt-4 pt-3 border-top border-secondary-subtle">
+                        <small class="text-white-50 d-block mb-2">مجوزهای سایت</small>
+                        <a referrerpolicy="origin" target="_blank" href="https://trustseal.enamad.ir/?id=8985790&Code=njKKw1pFixapU0TV9p20jrIV4TQOjD3A"><img referrerpolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=8985790&Code=njKKw1pFixapU0TV9p20jrIV4TQOjD3A" alt="" style="cursor:pointer; max-width: 150px; height: auto;" code="njKKw1pFixapU0TV9p20jrIV4TQOjD3A"></a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -83,12 +89,6 @@ $loadSiteVideos = $loadSiteVideos ?? ($loadSiteVideos ?? false);
         </div>
     </div>
     <!-- Copyright End -->
-
-    <!-- Enamad Trust Seal -->
-    <div class="text-center mb-3">
-        <small class="text-white-50">مجوزهای سایت</small>
-    </div>
-    <a referrerpolicy="origin" target="_blank" href="https://trustseal.enamad.ir/?id=8985790&amp;Code=njKKw1pFixapU0TV9p20jrIV4TQOjD3A"><img referrerpolicy="origin" src="https://trustseal.enamad.ir/logo.aspx?id=8985790&amp;Code=njKKw1pFixapU0TV9p20jrIV4TQOjD3A" alt="" style="cursor:pointer" code="njKKw1pFixapU0TV9p20jrIV4TQOjD3A"></a>
 
     <?php include __DIR__ . '/floating-contact.php'; ?>
 
