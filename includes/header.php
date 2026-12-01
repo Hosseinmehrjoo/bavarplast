@@ -144,7 +144,7 @@ $canonicalUrl = buildCanonicalUrl(trim($langPrefix, '/'), $currentPath);
             </div>
             <div class="col-lg-4 text-center text-lg-end">
                 <div class="d-inline-flex align-items-center" style="height: 45px;">
-                    <a href="<?= url('contact') ?>" class="text-muted ms-2"><?= __("contact") ?></a>
+                    <a href="<?= url('price-calculator') ?>" class="text-muted ms-2"><?= __("get_quote") ?></a>
                 </div>
             </div>
         </div>
@@ -193,11 +193,11 @@ $canonicalUrl = buildCanonicalUrl(trim($langPrefix, '/'), $currentPath);
                 </div>
                 <div class="d-lg-none navbar-mobile-tools w-100 pt-3 mt-2 border-top">
                     <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center px-1">
-                        <a href="<?= url('contact') ?>" class="btn btn-primary border-secondary rounded-pill flex-sm-fill text-center"><?= __("get_quote") ?></a>
+                        <a href="<?= url('price-calculator') ?>" class="btn btn-primary border-secondary rounded-pill flex-sm-fill text-center"><?= __("get_quote") ?></a>
                     </div>
                 </div>
                 <div class="d-none d-lg-flex align-items-center flex-shrink-0 ms-lg-2">
-                    <a href="<?= url('contact') ?>" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><?= __("get_quote") ?></a>
+                    <a href="<?= url('price-calculator') ?>" class="btn btn-primary border-secondary rounded-pill py-2 px-4"><?= __("get_quote") ?></a>
                 </div>
             </div>
         </nav>

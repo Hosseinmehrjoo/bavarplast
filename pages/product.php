@@ -209,14 +209,7 @@ if (!$product) {
 
 include __DIR__ . '/../includes/header.php';
 
-$contactUrl = url('contact');
-$productKey = strtolower(trim((string) ($product['slug'] ?? '')));
-if ($productKey === 'rose') {
-    $productKey = 'red';
-}
-if (in_array($productKey, ['red', 'black', 'blue'], true)) {
-    $contactUrl .= '?product=' . rawurlencode($productKey);
-}
+$contactUrl = url('price-calculator');
 $whatsapp = __('whatsapp_link');
 
 $priceLabel = $price !== null

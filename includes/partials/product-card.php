@@ -14,7 +14,7 @@ if ($cover !== '' && function_exists('ad_public_upload_url')) {
     $cover = ad_public_upload_url($cover);
 }
 $detailUrl = ad_service_public_url($product);
-$contactUrl = url('contact');
+$contactUrl = url('price-calculator');
 ?>
 <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="<?= (float) $cardDelay ?>s">
     <article class="product-card h-100">

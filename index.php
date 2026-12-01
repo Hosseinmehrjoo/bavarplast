@@ -52,6 +52,7 @@ $routes = [
     'service' => 'pages/products.php',
     'services' => 'pages/products.php',
     'contact' => 'pages/contact.php',
+    'price-calculator' => 'pages/price-calculator.php',
     'feature' => 'feature.html',
     'features' => 'feature.html',
     'countries' => 'countries.html',
