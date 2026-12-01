@@ -91,8 +91,11 @@ include __DIR__ . '/../includes/header.php';
                                 <div class="mt-3">
                                     <p class="text-muted small mb-2"><i class="fas fa-info-circle me-1"></i>فروش فقط به صورت نقدی انجام میشود . در حال حاظر شرایط فروش موجود نیست</p>
                                     <p class="text-warning small mb-2"><i class="fas fa-truck me-1"></i>هزینه ارسال با مشتری بوده و در این محاسبه گر محاسبه نشده است</p>
-                                    <a href="<?= url('contact') ?>" class="btn btn-primary border-secondary rounded-pill py-3 px-5 fw-bold">
+                                    <a href="<?= url('contact') ?>" class="btn btn-primary border-secondary rounded-pill py-3 px-5 fw-bold d-block d-md-inline-block mb-3">
                                         <i class="fas fa-envelope me-2"></i>درخواست قیمت دقیق
+                                    </a>
+                                    <a href="https://emenbar.org/" target="_blank" rel="noopener noreferrer" class="btn btn-danger rounded-pill py-3 px-5 fw-bold d-block d-md-inline-block">
+                                        <i class="fas fa-truck me-2"></i>استعلام قیمت باربری از ایمن بار
                                     </a>
                                 </div>
                             </div>
@@ -113,6 +116,49 @@ include __DIR__ . '/../includes/header.php';
                                             <li>تولید ایران - ارسال سراسری و صادرات</li>
                                         </ul>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculator Tool -->
+            <div class="row g-5 mt-5 wow fadeInUp" data-wow-delay="0.2s">
+                <div class="col-lg-7 mx-auto">
+                    <div class="card shadow-sm border-0" style="border-radius: 20px;">
+                        <div class="card-header bg-dark text-white text-center py-4" style="border-radius: 20px 20px 20px 20px;">
+                            <h4 class="mb-0 fw-bold"><i class="fas fa-calculator me-2"></i>ماشین حساب</h4>
+                            <p class="mb-0 mt-2 opacity-75">ابزار محاسبه سریع برای محاسبات روزمره</p>
+                        </div>
+                        <div class="card-body p-4 p-md-5">
+                            <div class="calculator" dir="ltr">
+                                <div class="calculator-display mb-3">
+                                    <input type="text" id="calcDisplay" class="form-control form-control-lg text-end fw-bold" readonly style="font-size: 1.5rem; border-radius: 15px; background: #f8f9fa; border: 2px solid #e9ecef;" placeholder="0">
+                                </div>
+                                <div class="calculator-keys" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                                    <button type="button" class="calc-btn calc-btn-func" data-action="clear" style="grid-column: span 2;"><i class="fas fa-backspace me-1"></i>C</button>
+                                    <button type="button" class="calc-btn calc-btn-func" data-action="clear-all">AC</button>
+                                    <button type="button" class="calc-btn calc-btn-op" data-action="divide"><i class="fas fa-divide"></i></button>
+                                    
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="7">7</button>
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="8">8</button>
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="9">9</button>
+                                    <button type="button" class="calc-btn calc-btn-op" data-action="multiply"><i class="fas fa-times"></i></button>
+                                    
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="4">4</button>
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="5">5</button>
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="6">6</button>
+                                    <button type="button" class="calc-btn calc-btn-op" data-action="subtract"><i class="fas fa-minus"></i></button>
+                                    
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="1">1</button>
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="2">2</button>
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="3">3</button>
+                                    <button type="button" class="calc-btn calc-btn-op" data-action="add"><i class="fas fa-plus"></i></button>
+                                    
+                                    <button type="button" class="calc-btn calc-btn-num" data-value="0" style="grid-column: span 2;">0</button>
+                                    <button type="button" class="calc-btn calc-btn-num" data-value=".">.</button>
+                                    <button type="button" class="calc-btn calc-btn-equal" data-action="equals"><i class="fas fa-equals"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -202,6 +248,81 @@ include __DIR__ . '/../includes/header.php';
         font-size: 1.25rem;
         padding: 0.75rem 1.5rem;
     }
+    /* Calculator Styles */
+    .calc-btn {
+        border: none;
+        border-radius: 15px;
+        font-size: 1.25rem;
+        font-weight: 600;
+        padding: 1rem 0.5rem;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        min-height: 60px;
+    }
+    .calc-btn-num {
+        background: #fff;
+        color: #212529;
+        border: 2px solid #e9ecef;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .calc-btn-num:hover {
+        background: #f8f9fa;
+        border-color: #dee2e6;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .calc-btn-num:active {
+        transform: translateY(0);
+    }
+    .calc-btn-op {
+        background: #0d6efd;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(13, 110, 253, 0.3);
+    }
+    .calc-btn-op:hover {
+        background: #0b5ed7;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+    }
+    .calc-btn-op:active {
+        transform: translateY(0);
+    }
+    .calc-btn-equal {
+        background: #198754;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(25, 135, 84, 0.3);
+    }
+    .calc-btn-equal:hover {
+        background: #157347;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(25, 135, 84, 0.4);
+    }
+    .calc-btn-equal:active {
+        transform: translateY(0);
+    }
+    .calc-btn-func {
+        background: #ffc107;
+        color: #000;
+        box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+    }
+    .calc-btn-func:hover {
+        background: #ffca2c;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+    }
+    .calc-btn-func:active {
+        transform: translateY(0);
+    }
+    @media (max-width: 576px) {
+        .calc-btn {
+            font-size: 1.1rem;
+            padding: 0.875rem 0.25rem;
+            min-height: 55px;
+        }
+        .calculator-keys {
+            gap: 8px;
+        }
+    }
     </style>
 
     <script>
@@ -251,6 +372,105 @@ include __DIR__ . '/../includes/header.php';
 
         // Initialize
         updateCalculator();
+
+        // Calculator functionality
+        const calcDisplay = document.getElementById('calcDisplay');
+        let calcCurrentValue = '0';
+        let calcPreviousValue = '';
+        let calcOperator = null;
+        let calcShouldReset = false;
+
+        function updateCalcDisplay() {
+            calcDisplay.value = calcCurrentValue;
+        }
+
+        function inputNumber(num) {
+            if (calcShouldReset) {
+                calcCurrentValue = num;
+                calcShouldReset = false;
+            } else {
+                calcCurrentValue = calcCurrentValue === '0' ? num : calcCurrentValue + num;
+            }
+            updateCalcDisplay();
+        }
+
+        function inputDecimal() {
+            if (calcShouldReset) {
+                calcCurrentValue = '0.';
+                calcShouldReset = false;
+                updateCalcDisplay();
+                return;
+            }
+            if (!calcCurrentValue.includes('.')) {
+                calcCurrentValue += '.';
+                updateCalcDisplay();
+            }
+        }
+
+        function handleOperator(op) {
+            if (calcOperator !== null && !calcShouldReset) {
+                calculate();
+            }
+            calcPreviousValue = calcCurrentValue;
+            calcOperator = op;
+            calcShouldReset = true;
+        }
+
+        function calculate() {
+            const prev = parseFloat(calcPreviousValue);
+            const current = parseFloat(calcCurrentValue);
+            if (isNaN(prev) || isNaN(current)) return;
+            let result;
+            switch (calcOperator) {
+                case 'add': result = prev + current; break;
+                case 'subtract': result = prev - current; break;
+                case 'multiply': result = prev * current; break;
+                case 'divide': result = current !== 0 ? prev / current : 'Error'; break;
+                default: return;
+            }
+            calcCurrentValue = result === 'Error' ? 'Error' : String(result);
+            calcOperator = null;
+            calcPreviousValue = '';
+            calcShouldReset = true;
+            updateCalcDisplay();
+        }
+
+        function clearAll() {
+            calcCurrentValue = '0';
+            calcPreviousValue = '';
+            calcOperator = null;
+            calcShouldReset = false;
+            updateCalcDisplay();
+        }
+
+        function clear() {
+            calcCurrentValue = '0';
+            updateCalcDisplay();
+        }
+
+        document.querySelectorAll('.calc-btn-num').forEach(btn => {
+            btn.addEventListener('click', () => inputNumber(btn.dataset.value));
+        });
+        document.querySelector('.calc-btn-num[data-value="."]').addEventListener('click', inputDecimal);
+        document.querySelectorAll('.calc-btn-op').forEach(btn => {
+            btn.addEventListener('click', () => handleOperator(btn.dataset.action));
+        });
+        document.querySelector('.calc-btn-equal').addEventListener('click', calculate);
+        document.querySelector('[data-action="clear-all"]').addEventListener('click', clearAll);
+        document.querySelector('[data-action="clear"]').addEventListener('click', clear);
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') inputNumber(e.key);
+            else if (e.key === '.') inputDecimal();
+            else if (e.key === '+') handleOperator('add');
+            else if (e.key === '-') handleOperator('subtract');
+            else if (e.key === '*') handleOperator('multiply');
+            else if (e.key === '/') { e.preventDefault(); handleOperator('divide'); }
+            else if (e.key === 'Enter' || e.key === '=') calculate();
+            else if (e.key === 'Escape') clearAll();
+            else if (e.key === 'Backspace') clear();
+        });
     });
     </script>
 
