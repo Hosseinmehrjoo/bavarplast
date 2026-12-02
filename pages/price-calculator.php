@@ -58,13 +58,13 @@ include __DIR__ . '/../includes/header.php';
                             <h4 class="mb-0 fw-bold"><i class="fas fa-calculator me-2"></i>محاسبه‌گر قیمت</h4>
                             <p class="mb-0 mt-2 opacity-75">مقدار خرید را به کیلوگرم وارد کنید</p>
                         </div>
-                        <div class="card-body p-5">
+                        <div class="card-body p-4 p-md-5">
                             <div class="row g-4 mb-4">
                                 <div class="col-12">
                                     <label for="quantityInput" class="form-label fw-bold fs-5">مقدار سفارش (کیلوگرم)</label>
-                                    <div class="input-group input-group-lg">
-                                        <input type="number" class="form-control form-control-lg text-center fw-bold" id="quantityInput" placeholder="مثلا: 3000" min="2000" step="100" aria-label="مقدار سفارش به کیلوگرم" inputmode="numeric">
-                                        <span class="input-group-text bg-light fw-bold">کیلوگرم</span>
+                                    <div class="input-group input-group-lg flex-wrap">
+                                        <input type="number" class="form-control form-control-lg text-center fw-bold" id="quantityInput" placeholder="مثلا: 3000" min="2000" step="100" aria-label="مقدار سفارش به کیلوگرم" inputmode="numeric" style="min-width: 0;">
+                                        <span class="input-group-text bg-light fw-bold flex-shrink-0">کیلوگرم</span>
                                     </div>
                                     <div class="form-text text-muted mt-2">حداقل سفارش: ۲۰۰۰ کیلوگرم (۲ تن)</div>
                                 </div>
@@ -136,7 +136,7 @@ include __DIR__ . '/../includes/header.php';
                                 <div class="calculator-display mb-3">
                                     <input type="text" id="calcDisplay" class="form-control form-control-lg text-end fw-bold" readonly style="font-size: 1.5rem; border-radius: 15px; background: #f8f9fa; border: 2px solid #e9ecef;" placeholder="0">
                                 </div>
-                                <div class="calculator-keys" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;">
+                                <div class="calculator-keys" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
                                     <button type="button" class="calc-btn calc-btn-func" data-action="clear" style="grid-column: span 2;"><i class="fas fa-backspace me-1"></i>C</button>
                                     <button type="button" class="calc-btn calc-btn-func" data-action="clear-all">AC</button>
                                     <button type="button" class="calc-btn calc-btn-op" data-action="divide"><i class="fas fa-divide"></i></button>
@@ -178,8 +178,8 @@ include __DIR__ . '/../includes/header.php';
                     </div>
                 </div>
 
-                <div class="col-md-6 col-lg-4">
-                    <a href="<?= htmlspecialchars(ad_phone_href(), ENT_QUOTES, 'UTF-8') ?>" class="contact-card d-block h-100 p-4 text-center text-decoration-none">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="<?= htmlspecialchars(ad_phone_href(), ENT_QUOTES, 'UTF-8') ?>" class="contact-card d-block h-100 p-3 p-md-4 text-center text-decoration-none">
                         <div class="contact-icon mb-3">
                             <i class="fas fa-phone-alt fa-3x text-primary"></i>
                         </div>
@@ -189,8 +189,8 @@ include __DIR__ . '/../includes/header.php';
                     </a>
                 </div>
 
-                <div class="col-md-6 col-lg-4">
-                    <a href="mailto:<?= htmlspecialchars(__('email_address'), ENT_QUOTES, 'UTF-8') ?>" class="contact-card d-block h-100 p-4 text-center text-decoration-none">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <a href="mailto:<?= htmlspecialchars(__('email_address'), ENT_QUOTES, 'UTF-8') ?>" class="contact-card d-block h-100 p-3 p-md-4 text-center text-decoration-none">
                         <div class="contact-icon mb-3">
                             <i class="fas fa-envelope fa-3x text-primary"></i>
                         </div>
@@ -200,8 +200,8 @@ include __DIR__ . '/../includes/header.php';
                     </a>
                 </div>
 
-                <div class="col-md-6 col-lg-4 mx-auto">
-                    <a href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="contact-card d-block h-100 p-4 text-center text-decoration-none">
+                <div class="col-12 col-md-6 col-lg-4 mx-auto">
+                    <a href="<?= htmlspecialchars(__('whatsapp_link'), ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="contact-card d-block h-100 p-4 p-md-4 text-center text-decoration-none">
                         <div class="contact-icon mb-3">
                             <i class="fab fa-whatsapp fa-3x text-success"></i>
                         </div>
@@ -315,13 +315,25 @@ include __DIR__ . '/../includes/header.php';
     }
     @media (max-width: 576px) {
         .calc-btn {
-            font-size: 1.1rem;
-            padding: 0.875rem 0.25rem;
-            min-height: 55px;
+            font-size: 1rem;
+            padding: 0.75rem 0.15rem;
+            min-height: 50px;
         }
         .calculator-keys {
-            gap: 8px;
+            gap: 6px;
         }
+        .calculator-display input {
+            font-size: 1.25rem !important;
+        }
+    }
+    /* Prevent horizontal overflow */
+    .price-calculator .container,
+    .price-calculator .container-fluid {
+        overflow-x: hidden;
+    }
+    .card-body {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
     }
     </style>
 

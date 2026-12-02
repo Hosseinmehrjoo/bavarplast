@@ -252,6 +252,7 @@
 .bavarplast-videos-section {
   position: relative;
   overflow: visible;
+  overflow-x: clip;
 }
 .video-floaters {
   display: none;

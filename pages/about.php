@@ -42,7 +42,7 @@ include __DIR__ . '/../includes/header.php';
                 <div class="col-xl-5 wow fadeInLeft" data-wow-delay="0.1s">
                     <div class="bg-light rounded">
                         <img src="<?= root_asset('img/about-2.png') ?>" class="img-fluid w-100" style="margin-bottom: -7px;" alt="<?= htmlspecialchars(__('about_img_factory_alt'), ENT_QUOTES, 'UTF-8') ?>" loading="lazy" decoding="async">
-                        <img src="<?= root_asset('img/about-3.jpg') ?>" class="img-fluid w-100 border-bottom border-5 border-primary" style="border-top-right-radius: 300px; border-top-left-radius: 300px;" alt="<?= htmlspecialchars(__('about_img_production_alt'), ENT_QUOTES, 'UTF-8') ?>" loading="lazy" decoding="async">
+                        <img src="<?= root_asset('img/about-3.jpg') ?>" class="img-fluid w-100 border-bottom border-5 border-primary about-arch-img" alt="<?= htmlspecialchars(__('about_img_production_alt'), ENT_QUOTES, 'UTF-8') ?>" loading="lazy" decoding="async">
                     </div>
                 </div>
                 <div class="col-xl-7 wow fadeInRight" data-wow-delay="0.3s">

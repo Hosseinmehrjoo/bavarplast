@@ -852,9 +852,22 @@ html.motion-off .wow,
 }
 
 @media (max-width: 991.98px) {
+    .home-hero-shell {
+        min-height: 0;
+    }
+
     .home-hero-shell__body {
-        padding-top: 9.5rem;
-        min-height: 800px;
+        min-height: min(78svh, 560px);
+        padding-top: 6.5rem !important;
+        padding-bottom: 2.5rem !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .home-hero-shell__body {
+        min-height: 0;
+        padding-top: 6.5rem !important;
+        padding-bottom: 2.25rem !important;
     }
 }
 
@@ -1672,6 +1685,15 @@ html.motion-off .wow,
 /*** copyright end ***/
 
 /*** Responsive — global ***/
+body {
+    overflow-x: clip;
+}
+
+.about-arch-img {
+    border-top-right-radius: clamp(90px, 20vw, 300px);
+    border-top-left-radius: clamp(90px, 20vw, 300px);
+}
+
 @media (max-width: 991.98px) {
     .nav-bar .navbar {
         padding-left: 1rem !important;

@@ -409,7 +409,7 @@ $priceLabel = $price !== null
                                     <label class="form-label small fw-bold" for="review_body">متن نظر</label>
                                     <textarea class="form-control" id="review_body" name="review_body" rows="4" maxlength="2000" required><?= htmlspecialchars((string) $reviewForm['body']) ?></textarea>
                                 </div>
-                                <div style="position:absolute;left:-9999px" aria-hidden="true">
+                                <div class="visually-hidden" aria-hidden="true">
                                     <label for="review_website">وب‌سایت</label>
                                     <input type="text" id="review_website" name="website" tabindex="-1" autocomplete="off" />
                                 </div>
