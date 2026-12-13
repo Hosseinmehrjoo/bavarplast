@@ -100,6 +100,11 @@ $canonicalUrl = buildCanonicalUrl(trim($langPrefix, '/'), $currentPath);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://use.fontawesome.com">
 
+    <!-- Goftino live chat -->
+    <script type="text/javascript">
+      !function(){var i="EhPK7M",d=document,g=d.createElement("script"),s="https://www.goftino.com/widget/"+i,l=localStorage.getItem("goftino_"+i);g.type="text/javascript",g.async=!0,g.src=l?s+"?o="+l:s;d.getElementsByTagName("head")[0].appendChild(g);}();
+    </script>
+
     <link rel="preload" href="<?= root_asset('css/bootstrap.min.css') ?>" as="style">
     <link rel="preload" href="<?= htmlspecialchars(asset_url('css/style.css'), ENT_QUOTES, 'UTF-8') ?>" as="style">
 
