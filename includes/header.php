@@ -102,7 +102,7 @@ $canonicalUrl = buildCanonicalUrl(trim($langPrefix, '/'), $currentPath);
 
     <!-- Goftino live chat -->
     <script type="text/javascript">
-      !function(){var i="EhPK7M",d=document,g=d.createElement("script"),s="https://www.goftino.com/widget/"+i,l=localStorage.getItem("goftino_"+i);g.type="text/javascript",g.async=!0,g.src=l?s+"?o="+l:s;d.getElementsByTagName("head")[0].appendChild(g);}();
+      !function(){var i="0tFHSy",d=document,g=d.createElement("script"),s="https://www.goftino.com/widget/"+i,l=localStorage.getItem("goftino_"+i);g.type="text/javascript",g.async=!0,g.src=l?s+"?o="+l:s;d.getElementsByTagName("head")[0].appendChild(g);}();
     </script>
 
     <link rel="preload" href="<?= root_asset('css/bootstrap.min.css') ?>" as="style">
